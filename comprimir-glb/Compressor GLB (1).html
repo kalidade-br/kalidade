@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Compressor GLB</title>
+<style>
+:root{color-scheme:dark;--bg:#0f1115;--card:#181b22;--bd:#2a2f3a;--tx:#e8eaf0;--mu:#8b93a7;--ac:#6ea8ff;--ok:#4ade80;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px system-ui,sans-serif}
+.w{max-width:1100px;margin:0 auto;padding:20px;display:grid;gap:16px;grid-template-columns:340px 1fr}
+@media(max-width:820px){.w{grid-template-columns:1fr}}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px}
+h1{font-size:20px;margin:0 0 4px}h2{font-size:13px;color:var(--mu);margin:14px 0 8px;text-transform:uppercase;letter-spacing:.05em}
+p{color:var(--mu);margin:0 0 8px;font-size:13px}
+#drop{border:2px dashed var(--bd);border-radius:12px;padding:22px;text-align:center;cursor:pointer;color:var(--mu)}
+#drop.o{border-color:var(--ac)}
+.m{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.m button{background:#0f1218;border:1px solid var(--bd);color:var(--tx);border-radius:10px;padding:10px;cursor:pointer;text-align:left;font:inherit}
+.m button.s{border-color:var(--ac);background:#16233a}.m b{display:block}.m span{color:var(--mu);font-size:12px}
+.m button:disabled{opacity:.4;cursor:not-allowed}
+input[type=range]{width:100%}
+.bar{height:10px;background:#0f1218;border-radius:6px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac),var(--ok));transition:width .15s}
+.btn{width:100%;padding:12px;border:0;border-radius:10px;background:var(--ac);color:#06101f;font-weight:700;font-size:15px;cursor:pointer;margin-top:10px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.st{display:flex;justify-content:space-between;font-size:13px;color:var(--mu)}.st b{color:var(--tx)}
+#v{position:relative;height:min(70vh,560px);border-radius:12px;overflow:hidden;background:#0a0c10}
+#v canvas{display:block;width:100%;height:100%}
+.tg{display:flex;gap:6px;margin-bottom:10px}
+.tg button{flex:1;padding:8px;border-radius:8px;border:1px solid var(--bd);background:#0f1218;color:var(--tx);cursor:pointer;font:inherit}
+.tg button.s{background:var(--ac);color:#06101f;border-color:var(--ac)}
+#msg{position:absolute;inset:0;display:grid;place-items:center;color:var(--mu);pointer-events:none;text-align:center;padding:20px}
+</style></head><body>
+<div class="w">
+<div>
+ <div class="c">
+  <h1>Compressor GLB</h1><p>Tudo roda no seu navegador. Nada é enviado.</p>
+  <div id="drop">Arraste um .glb aqui ou clique<input id="f" type="file" accept=".glb" hidden></div>
+  <div class="st" style="margin-top:10px"><span id="fn">—</span><b id="os">—</b></div>
+  <h2>Modo</h2>
+  <div class="m" id="modes">
+   <button data-m="ultra"><b>Ultra</b><span id="p-ultra">—</span></button>
+   <button data-m="normal" class="s"><b>Normal</b><span id="p-normal">—</span></button>
+   <button data-m="leve"><b>Leve</b><span id="p-leve">—</span></button>
+   <button data-m="custom"><b>Customizado</b><span id="p-custom">Você escolhe o MB</span></button>
+  </div>
+  <div id="cu" style="display:none">
+   <h2>Tamanho alvo: <span id="tv">—</span> MB</h2>
+   <input type="range" id="tr" min="0" max="100" value="50">
+   <div class="st"><span id="tmin">mín</span><span id="tmax">máx</span></div>
+  </div>
+  <button class="btn" id="go" disabled>Comprimir</button>
+  <div class="bar"><i id="pb"></i></div>
+  <div class="st"><span id="pl">Aguardando arquivo</span><b id="pp">0%</b></div>
+ </div>
+ <div class="c" style="margin-top:16px" id="res" hidden>
+  <div class="st"><span>Original</span><b id="r1"></b></div>
+  <div class="st"><span>Comprimido</span><b id="r2" style="color:var(--ok)"></b></div>
+  <div class="st"><span>Redução</span><b id="r3"></b></div>
+  <button class="btn" id="dl">Baixar .glb comprimido</button>
+ </div>
+</div>
+<div class="c">
+ <div class="tg"><button id="bo" class="s">Original</button><button id="bc">Comprimido</button></div>
+ <div id="v"><div id="msg">Carregue um .glb para ver o preview 3D</div></div>
+ <p style="margin-top:10px">Compressão atua nas texturas (redimensiona e recodifica), que costumam ser a maior parte do peso. Modelos feitos só de geometria pesada reduzem menos.</p>
+</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/meshoptimizer@0.18.1/meshopt_decoder.js"></script>
+<script>
+const $=id=>document.getElementById(id),MB=1048576,fmt=n=>(n/MB).toFixed(2)+' MB';
+const PRE={ultra:.22,normal:.5,leve:.82};
+let G=null,mode='normal',busy=false,outBuf=null,bitmaps=[],origBuf=null,view='o',curBuf={};
+
+// ---------- GLB ----------
+function parse(buf){
+ const dv=new DataView(buf);if(dv.getUint32(0,true)!==0x46546C67)throw Error('Não é um GLB válido');
+ const jl=dv.getUint32(12,true),json=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,20,jl)));
+ const bo=20+jl+8,bl=dv.getUint32(20+jl,true);
+ return{json,bin:new Uint8Array(buf,bo,bl)};
+}
+function pad4(n){return(n+3)&~3}
+function pack(json,parts){
+ const total=parts.reduce((a,p)=>a+p.length,0);json.buffers[0].byteLength=total;
+ let js=new TextEncoder().encode(JSON.stringify(json));const jl=pad4(js.length);
+ const out=new Uint8Array(12+8+jl+8+total),dv=new DataView(out.buffer);
+ dv.setUint32(0,0x46546C67,true);dv.setUint32(4,2,true);dv.setUint32(8,out.length,true);
+ dv.setUint32(12,jl,true);dv.setUint32(16,0x4E4F534A,true);out.fill(32,20,20+jl);out.set(js,20);
+ let o=20+jl;dv.setUint32(o,total,true);dv.setUint32(o+4,0x004E4942,true);o+=8;
+ for(const p of parts){out.set(p,o);o+=p.length}
+ return out.buffer;
+}
+async function loadImgs(onp){
+ bitmaps=[];const{json,bin}=G;const N=(json.images||[]).length;let n=0;
+ for(const im of json.images||[]){
+  onp&&onp(n++/N);await new Promise(r=>setTimeout(r,0));
+  const bv=json.bufferViews[im.bufferView],bytes=bin.slice(bv.byteOffset||0,(bv.byteOffset||0)+bv.byteLength);
+  const blob=new Blob([bytes],{type:im.mimeType});
+  let bmp;try{bmp=await createImageBitmap(blob)}catch(e){bmp=await new Promise((res,rej)=>{const u=URL.createObjectURL(blob),i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(Error('Falha ao decodificar textura'));i.src=u})}
+  bitmaps.push({bmp,size:bytes.length,bytes,mime:im.mimeType});
+ }
+}
+const toBlob=(c,t,q)=>new Promise(r=>c.toBlob(r,t,q));
+function hasAlpha(bmp){
+ const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d');x.drawImage(bmp,0,0,32,32);
+ const d=x.getImageData(0,0,32,32).data;for(let i=3;i<d.length;i+=4)if(d[i]<250)return true;return false;
+}
+async function build(t,onp){
+ const json=JSON.parse(JSON.stringify(G.json)),{bin}=G,bvs=json.bufferViews;
+ const repl={},scale=Math.min(1,Math.max(.1,t*1.15)),q=.4+.5*t;
+ for(let i=0;i<(json.images||[]).length;i++){
+  const b=bitmaps[i],w=Math.max(1,Math.round(b.bmp.width*scale)),h=Math.max(1,Math.round(b.bmp.height*scale));
+  const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(b.bmp,0,0,w,h);
+  const alpha=b.alpha??(b.alpha=hasAlpha(b.bmp)),type=alpha?'image/png':'image/jpeg';
+  const bl=await toBlob(c,type,q);
+  if(bl&&bl.size<b.size){repl[json.images[i].bufferView]=new Uint8Array(await bl.arrayBuffer());json.images[i].mimeType=type}
+  onp&&onp((i+1)/json.images.length);
+  await new Promise(r=>setTimeout(r));
+ }
+ const parts=[];let off=0;
+ bvs.forEach((bv,i)=>{
+  const d=repl[i]||bin.subarray(bv.byteOffset||0,(bv.byteOffset||0)+bv.byteLength),p=new Uint8Array(pad4(d.length));
+  p.set(d);bv.byteOffset=off;bv.byteLength=d.length;off+=p.length;parts.push(p);
+ });
+ return pack(json,parts);
+}
+
+// ---------- UI ----------
+const setP=(f,l)=>{$('pb').style.width=(f*100)+'%';$('pp').textContent=Math.round(f*100)+'%';if(l)$('pl').textContent=l};
+function sel(m){mode=m;document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('s',b.dataset.m===m));$('cu').style.display=m==='custom'?'block':'none'}
+document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>{if(G)sel(b.dataset.m)});
+const drop=$('drop');drop.onclick=()=>$('f').click();
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('o')};drop.ondragleave=()=>drop.classList.remove('o');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('o');e.dataTransfer.files[0]&&open(e.dataTransfer.files[0])};
+$('f').onchange=e=>e.target.files[0]&&open(e.target.files[0]);
+
+let minMB=0,maxMB=0;
+function tMB(){return minMB+(maxMB-minMB)*$('tr').value/100}
+$('tr').oninput=()=>$('tv').textContent=tMB().toFixed(1);
+
+async function open(file){
+ if(busy)return;busy=true;$('go').disabled=true;$('res').hidden=true;
+ try{
+  origBuf=await file.arrayBuffer();G=parse(origBuf);G.name=file.name;
+  $('fn').textContent=file.name;$('os').textContent=fmt(file.size);
+  setP(0.01,'Lendo texturas… ('+((G.json.images||[]).length)+' encontradas)');
+  await loadImgs(f=>setP(f*0.3,'Lendo texturas…'));
+  if(!bitmaps.length){setP(1,'Nenhuma textura para comprimir neste modelo.')}
+  setTimeout(()=>{try{showModel(origBuf)}catch(e){$('msg').textContent='Preview indisponível: '+e.message}},50);
+  // previsões reais por modo
+  const names=Object.keys(PRE);let k=0,sizes={};
+  for(const n of names){
+   $('p-'+n).textContent='calculando…';
+   const buf=await build(PRE[n],f=>setP(.3+.7*(k+f)/(names.length+1),'Calculando previsão: '+n));
+   sizes[n]=buf.byteLength;$('p-'+n).textContent='≈ '+fmt(buf.byteLength)+' ('+Math.round((1-buf.byteLength/file.size)*100)+'% menor)';k++;
+  }
+  const mn=await build(.08,f=>setP(.3+.7*(k+f)/(names.length+1),'Calculando mínimo…'));
+  minMB=mn.byteLength/MB;maxMB=file.size/MB;
+  $('tmin').textContent=minMB.toFixed(1)+' MB';$('tmax').textContent=maxMB.toFixed(1)+' MB';
+  $('tr').value=Math.round(100*(sizes.normal/MB-minMB)/Math.max(.001,maxMB-minMB));$('tr').oninput();
+  $('p-custom').textContent='De '+minMB.toFixed(1)+' a '+maxMB.toFixed(1)+' MB';
+  setP(1,'Pronto. Escolha o modo e comprima.');$('go').disabled=false;
+ }catch(e){setP(0,'Erro: '+e.message)}
+ busy=false;
+}
+
+$('go').onclick=async()=>{
+ if(busy)return;busy=true;$('go').disabled=true;
+ try{
+  let buf;
+  if(mode!=='custom')buf=await build(PRE[mode],f=>setP(f,'Comprimindo…'));
+  else{
+   const target=tMB()*MB;let lo=.05,hi=1,best=null;
+   for(let i=0;i<7;i++){
+    const mid=(lo+hi)/2;
+    const b=await build(mid,f=>setP((i+f)/7,'Ajustando ao alvo ('+(i+1)+'/7)…'));
+    if(b.byteLength<=target){best=b;lo=mid}else hi=mid;
+   }
+   buf=best||await build(.05);
+  }
+  outBuf=buf;curBuf.c=buf;setP(1,'Concluído!');
+  $('r1').textContent=fmt(origBuf.byteLength);$('r2').textContent=fmt(buf.byteLength);
+  $('r3').textContent=Math.round((1-buf.byteLength/origBuf.byteLength)*100)+'% menor';$('res').hidden=false;
+  view='c';tog();showModel(buf,'c');
+ }catch(e){setP(0,'Erro: '+e.message)}
+ busy=false;$('go').disabled=false;
+};
+$('dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([outBuf],{type:'model/gltf-binary'}));a.download=G.name.replace(/\.glb$/i,'')+'-comprimido.glb';a.click()};
+function tog(){$('bo').classList.toggle('s',view==='o');$('bc').classList.toggle('s',view==='c')}
+$('bo').onclick=()=>{view='o';tog();origBuf&&showModel(origBuf)};
+$('bc').onclick=()=>{view='c';tog();outBuf&&showModel(outBuf)};
+
+// ---------- 3D ----------
+addEventListener('error',e=>{$('pl').textContent='Erro: '+e.message});
+if(typeof THREE==='undefined'||!THREE.GLTFLoader){$('msg').textContent='Falha ao carregar a biblioteca 3D (three.js).'}
+const host=$('v'),R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
+host.appendChild(R.domElement);
+const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(45,1,.01,1e4),ctl=new THREE.OrbitControls(cam,R.domElement);
+ctl.enableDamping=true;S.add(new THREE.HemisphereLight(0xffffff,0x444455,1.1));
+const dl=new THREE.DirectionalLight(0xffffff,1.2);dl.position.set(3,5,4);S.add(dl);
+let cur=null;
+function rs(){const w=host.clientWidth,h=host.clientHeight;R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}
+addEventListener('resize',rs);rs();
+(function a(){requestAnimationFrame(a);ctl.update();R.render(S,cam)})();
+function showModel(buf){
+ $('msg').textContent='Carregando 3D…';$('msg').style.display='grid';
+ const ld=new THREE.GLTFLoader();
+ if(window.MeshoptDecoder)ld.setMeshoptDecoder(window.MeshoptDecoder);
+ let ex=[];try{ex=parse(buf).json.extensionsRequired||[]}catch(e){}
+ const miss=ex.filter(x=>/draco|basisu/i.test(x));
+ if(miss.length){$('msg').style.display='grid';$('msg').textContent='Este modelo usa '+miss.join(', ')+', que não pode ser exibido no preview aqui. A compressão e o download funcionam normalmente.';return}
+ ld.parse(buf.slice?buf.slice(0):buf,'',g=>{
+  if(cur)S.remove(cur);cur=g.scene;S.add(cur);
+  const bx=new THREE.Box3().setFromObject(cur),c=bx.getCenter(new THREE.Vector3()),sz=bx.getSize(new THREE.Vector3()).length();
+  cur.position.sub(c);cam.near=sz/1000;cam.far=sz*100;cam.position.set(sz*.7,sz*.5,sz*.9);cam.updateProjectionMatrix();
+  ctl.target.set(0,0,0);ctl.update();$('msg').style.display='none';
+ },e=>{$('msg').textContent='Preview indisponível: '+(e.message||e)});
+}
+</script></body></html>
