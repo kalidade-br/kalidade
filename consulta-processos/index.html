@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Consulta de Processos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+ --navy:#12263f;
+ --navy-2:#1b3556;
+ --accent:#2563a8;
+ --accent-soft:#e8f0fa;
+ --bg:#f3f5f8;
+ --card:#ffffff;
+ --line:#dde3ec;
+ --text:#1d2735;
+ --muted:#5f6c80;
+ --ok:#1f7a4d;
+ --ok-soft:#e5f4ec;
+ --warn:#9a6700;
+ --warn-soft:#fff4d6;
+ --err:#a32d2d;
+ --err-soft:#fbe9e9;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+ margin:0;
+ background:var(--bg);
+ color:var(--text);
+ font-family:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+ font-size:15px;
+ line-height:1.5;
+}
+.container{max-width:1080px;margin:0 auto;padding:0 20px}
+
+/* Cabeçalho */
+header{background:var(--navy);color:#fff;padding:26px 0 30px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-mark{
+ width:38px;height:38px;border-radius:8px;
+ background:var(--accent);
+ display:grid;place-items:center;flex:none;
+}
+.brand-mark svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+h1{font-size:20px;font-weight:600;margin:0;letter-spacing:.1px}
+.subtitle{color:#aebdd2;font-size:13px;margin-top:1px}
+
+.search{display:flex;gap:10px;margin-top:22px}
+.search input{
+ flex:1;min-width:0;
+ height:48px;padding:0 16px;
+ border-radius:8px;border:1px solid transparent;
+ background:#fff;color:var(--text);
+ font:inherit;font-size:15px;outline:none;
+}
+.search input::placeholder{color:#8a96a8}
+.search input:focus-visible{border-color:#8fb6e8;box-shadow:0 0 0 3px rgba(143,182,232,.45)}
+.btn{
+ height:48px;padding:0 24px;border:0;border-radius:8px;
+ background:var(--accent);color:#fff;
+ font:inherit;font-weight:500;font-size:15px;cursor:pointer;
+ transition:background .15s;
+}
+.btn:hover{background:#1f559a}
+.btn:focus-visible{outline:3px solid #8fb6e8;outline-offset:2px}
+.btn:disabled{opacity:.6;cursor:default}
+.hint{color:#8fa2bd;font-size:12px;margin-top:10px}
+
+/* Resumo da consulta */
+main{padding:24px 0 10px}
+.summary{
+ display:none;
+ background:var(--card);
+ border:1px solid var(--line);
+ border-left:4px solid var(--accent);
+ border-radius:10px;
+ padding:20px 22px;
+ margin-bottom:20px;
+}
+.summary.show{display:block}
+.summary-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+.person-label{font-size:12px;color:var(--muted);margin-bottom:3px}
+.person-name{font-size:22px;font-weight:600;color:var(--navy);overflow-wrap:anywhere;line-height:1.25}
+.person-name.missing{color:var(--muted);font-weight:500}
+.badge{
+ display:inline-block;font-size:12px;font-weight:500;
+ padding:4px 11px;border-radius:20px;white-space:nowrap;
+}
+.badge.ok{background:var(--ok-soft);color:var(--ok)}
+.badge.none{background:var(--warn-soft);color:var(--warn)}
+.badge.partial{background:var(--warn-soft);color:var(--warn);margin-left:6px}
+.metrics{
+ display:grid;grid-template-columns:repeat(3,1fr);
+ gap:0;margin-top:18px;border-top:1px solid var(--line);padding-top:16px;
+}
+.metric{padding-right:16px}
+.metric + .metric{padding-left:20px;border-left:1px solid var(--line)}
+.metric small{display:block;color:var(--muted);font-size:12px}
+.metric strong{display:block;font-size:19px;font-weight:600;margin-top:2px}
+
+/* Processos */
+.list-title{font-size:14px;font-weight:600;color:var(--navy);margin:0 0 12px}
+#resultado{display:grid;gap:14px}
+.processo{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.proc-head{
+ padding:16px 20px;background:#f8fafc;border-bottom:1px solid var(--line);
+ display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+}
+.numero{font-weight:600;font-size:16px;color:var(--accent);overflow-wrap:anywhere}
+.court{font-size:13px;color:var(--muted)}
+.tag{font-size:12px;padding:4px 10px;background:var(--accent-soft);color:var(--accent);border-radius:20px;font-weight:500}
+.proc-body{padding:20px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 20px}
+.field small{display:block;color:var(--muted);font-size:12px;margin-bottom:2px}
+.field strong{font-size:14px;font-weight:500;overflow-wrap:anywhere}
+.section{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.section h3{font-size:13px;font-weight:600;color:var(--navy);margin:0 0 12px}
+.parte{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:8px;background:#fbfcfd}
+.parte strong{font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.parte p{font-size:13px;color:var(--muted);margin:6px 0 0}
+.parte p.advogado{color:var(--accent)}
+.actions{margin-top:18px}
+.btn-sec{
+ height:36px;padding:0 14px;border-radius:7px;
+ background:#fff;color:var(--navy);border:1px solid #c5cedb;
+ font:inherit;font-size:13px;font-weight:500;cursor:pointer;
+}
+.btn-sec:hover{background:var(--accent-soft)}
+.btn-sec:focus-visible{outline:3px solid #8fb6e8;outline-offset:2px}
+
+/* Estados */
+.state{
+ text-align:center;padding:38px 20px;background:var(--card);
+ border:1px dashed #c5cedb;border-radius:10px;color:var(--muted);
+}
+.state strong{display:block;color:var(--text);font-size:15px;font-weight:600;margin-bottom:4px}
+.state.error{border-style:solid;border-color:#e8c0c0;background:var(--err-soft);color:var(--err)}
+.state.error strong{color:var(--err)}
+.spinner{
+ width:24px;height:24px;margin:0 auto 12px;border-radius:50%;
+ border:3px solid var(--line);border-top-color:var(--accent);
+ animation:spin .8s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spinner{animation-duration:2.4s}}
+
+.toast{
+ position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);
+ background:var(--navy);color:#fff;padding:10px 18px;border-radius:8px;
+ font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:10;
+}
+.toast.show{opacity:1;transform:translateX(-50%)}
+
+footer{text-align:center;padding:28px 20px 34px;color:#7a869a;font-size:12px}
+
+@media(max-width:720px){
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:560px){
+ .search{flex-direction:column}
+ .btn{width:100%}
+ .person-name{font-size:19px}
+ .metrics{grid-template-columns:1fr;gap:12px}
+ .metric,.metric + .metric{padding:0;border:0}
+ .grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="container">
+  <div class="brand">
+   <div class="brand-mark" aria-hidden="true">
+    <svg viewBox="0 0 24 24"><path d="M12 3v18M5 7h14M5 7l-3 7a4 4 0 0 0 6 0L5 7zm14 0l-3 7a4 4 0 0 0 6 0l-3-7zM8 21h8"/></svg>
+   </div>
+   <div>
+    <h1>Consulta de Processos</h1>
+    <div class="subtitle">Pesquisa e visualização de dados processuais</div>
+   </div>
+  </div>
+
+  <form class="search" id="form">
+   <input id="busca" placeholder="Digite nome, CPF, CNPJ ou número do processo" autocomplete="off" required aria-label="Termo de busca">
+   <button class="btn" id="btn" type="submit">Pesquisar</button>
+  </form>
+ </div>
+</header>
+
+<main class="container">
+
+ <section class="summary" id="summary" aria-live="polite">
+  <div class="summary-top">
+   <div>
+    <div class="person-label">Pessoa ou empresa consultada</div>
+    <div class="person-name" id="nome">—</div>
+   </div>
+   <div id="status"></div>
+  </div>
+  <div class="metrics">
+   <div class="metric"><small>Processos encontrados</small><strong id="total">0</strong></div>
+   <div class="metric"><small>Tipo de consulta</small><strong id="tipo">—</strong></div>
+   <div class="metric"><small>Tempo de resposta</small><strong id="tempo">—</strong></div>
+  </div>
+ </section>
+
+ <div id="resultado">
+  <div class="state">
+   <strong>Pronto para pesquisar</strong>
+   Informe um nome ou documento no campo acima.
+  </div>
+ </div>
+
+</main>
+
+<footer>Consulta processual • Kalidade</footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const API = "https://api-kalidade.vercel.app/api/processos.js?busca=";
+const $ = id => document.getElementById(id);
+
+const esc = value => {
+ const el = document.createElement("span");
+ el.textContent = String(value ?? "");
+ return el.innerHTML;
+};
+const safe = value => esc(value === null || value === undefined || value === "" ? "Não informado" : value);
+
+const TIPOS = {cpf:"CPF", cnpj:"CNPJ", nome:"Nome", processo:"Nº do processo", numero:"Nº do processo"};
+const tipoLabel = t => TIPOS[String(t||"").toLowerCase()] || (t ? String(t) : "—");
+
+function field(label, value){
+ return `<div class="field"><small>${esc(label)}</small><strong>${safe(value)}</strong></div>`;
+}
+
+let toastTimer;
+function toast(msg){
+ const t = $("toast");
+ t.textContent = msg;
+ t.classList.add("show");
+ clearTimeout(toastTimer);
+ toastTimer = setTimeout(()=>t.classList.remove("show"), 2200);
+}
+
+function copiar(btn){
+ const texto = btn.dataset.copy || "";
+ navigator.clipboard.writeText(texto)
+  .then(()=>toast("Número copiado"))
+  .catch(()=>toast("Não foi possível copiar"));
+}
+
+function renderParte(parte){
+ const adv = Array.isArray(parte.advogados) ? parte.advogados : [];
+ return `
+ <div class="parte">
+  <strong>${safe(parte.nome)}</strong>
+  <p>
+   Tipo: ${safe(parte.tipo)} &nbsp;|&nbsp; Polo: ${safe(parte.polo)}<br>
+   CPF: ${safe(parte.cpf)} &nbsp;|&nbsp; CNPJ: ${safe(parte.cnpj)}
+  </p>
+  ${adv.length ? `<p class="advogado">Advogados: ${adv.map(a=>safe(a.nome)).join(", ")}</p>` : ""}
+ </div>`;
+}
+
+function renderProcesso(p, index){
+ const partes = Array.isArray(p.partes) ? p.partes : [];
+ const autores = partes.filter(x=>x.polo==="ativo");
+ const reus = partes.filter(x=>x.polo==="passivo");
+ const outros = partes.filter(x=>x.polo!=="ativo" && x.polo!=="passivo");
+
+ return `
+ <article class="processo">
+  <div class="proc-head">
+   <div>
+    <div class="numero">${safe(p.numeroFormatado || p.numero)}</div>
+    <div class="court">${safe(p.tribunal)} • ${safe(p.estado)}</div>
+   </div>
+   <span class="tag">Processo ${index+1}</span>
+  </div>
+
+  <div class="proc-body">
+   <div class="grid">
+    ${field("Tribunal", p.tribunalNome)}
+    ${field("Órgão julgador", p.orgao)}
+    ${field("Classe", p.classe)}
+    ${field("Assunto", p.assunto)}
+    ${field("Grau", p.grau)}
+    ${field("Status", p.status)}
+    ${field("Valor da causa", p.valor)}
+    ${field("Data de ajuizamento", p.dataAjuizamento)}
+    ${field("Estado", p.estado)}
+    ${field("Nível de sigilo", p.nivelSigilo)}
+   </div>
+
+   ${autores.length ? `<div class="section"><h3>Autores / polo ativo (${autores.length})</h3>${autores.map(renderParte).join("")}</div>` : ""}
+   ${reus.length ? `<div class="section"><h3>Réus / polo passivo (${reus.length})</h3>${reus.map(renderParte).join("")}</div>` : ""}
+   ${outros.length ? `<div class="section"><h3>Outras partes (${outros.length})</h3>${outros.map(renderParte).join("")}</div>` : ""}
+
+   <div class="actions">
+    <button class="btn-sec" type="button" data-copy="${esc(p.numero || p.numeroFormatado || "")}" onclick="copiar(this)">Copiar número</button>
+   </div>
+  </div>
+ </article>`;
+}
+
+function mostrarResumo(data, duracaoSeg){
+ const total = data.total ?? (data.processos||[]).length;
+ const nome = (data.nomeEncontrado || "").trim();
+
+ const nomeEl = $("nome");
+ nomeEl.textContent = nome ? nome.toLocaleUpperCase("pt-BR") : "Nome não localizado";
+ nomeEl.classList.toggle("missing", !nome);
+
+ $("status").innerHTML =
+  (total > 0
+   ? `<span class="badge ok">${total} ${total === 1 ? "processo localizado" : "processos localizados"}</span>`
+   : `<span class="badge none">Nenhum processo localizado</span>`) +
+  (data.partial ? `<span class="badge partial">Resultado parcial</span>` : "");
+
+ $("total").textContent = total;
+ $("tipo").textContent = tipoLabel(data.tipo);
+ const seg = typeof data.tempo === "number" ? data.tempo/1000 : duracaoSeg;
+ $("tempo").textContent = seg.toFixed(2).replace(".", ",") + " s";
+
+ $("summary").classList.add("show");
+}
+
+$("form").addEventListener("submit", async e=>{
+ e.preventDefault();
+ const busca = $("busca").value.trim();
+ if(!busca) return;
+
+ $("btn").disabled = true;
+ $("btn").textContent = "Pesquisando...";
+ $("summary").classList.remove("show");
+ $("resultado").innerHTML = '<div class="state"><div class="spinner"></div><strong>Consultando processos</strong>Isso pode levar alguns segundos.</div>';
+
+ try{
+  const inicio = performance.now();
+  const response = await fetch(API + encodeURIComponent(busca));
+  const data = await response.json();
+  const duracao = (performance.now() - inicio) / 1000;
+
+  if(!response.ok) throw new Error(data.erro || "Erro na consulta");
+  if(!Array.isArray(data.processos)) throw new Error(data.erro || "Resposta inválida do servidor");
+
+  // O nome é exibido sempre, mesmo quando não há processos
+  mostrarResumo(data, duracao);
+
+  $("resultado").innerHTML = data.processos.length
+   ? `<h2 class="list-title">Processos encontrados</h2>` + data.processos.map(renderProcesso).join("")
+   : `<div class="state"><strong>Nenhum processo encontrado</strong>Não há processos vinculados a esta consulta.</div>`;
+
+ }catch(error){
+  $("resultado").innerHTML = `<div class="state error"><strong>Não foi possível concluir a consulta</strong>${esc(error.message)}. Verifique o termo digitado e tente novamente.</div>`;
+ }finally{
+  $("btn").disabled = false;
+  $("btn").textContent = "Pesquisar";
+ }
+});
+</script>
+</body>
+</html>
