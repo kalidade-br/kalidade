@@ -1,633 +1,558 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#090b12">
-<title>KALIDADE TORRENT</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KALIDADE TORRENT — Jogos de PC Windows</title>
+<meta name="description" content="Catálogo de jogos torrent para PC Windows. Baixe arquivos .torrent de jogos repack para Windows.">
 <style>
-*{box-sizing:border-box}
+/* ============================================================
+   KALIDADE TORRENT — Estilos (tema escuro, roxo/azul neon)
+   ============================================================ */
 :root{
- --bg:#090b12;
- --panel:#121622;
- --border:#252b3b;
- --purple:#8758ff;
- --text:#f5f5fa;
- --muted:#9098ac;
+  --bg:#07080f;
+  --bg2:#0b0d1a;
+  --card:#101223;
+  --border:#1e2240;
+  --text:#e8eaf6;
+  --muted:#8a90b8;
+  --purple:#8b5cf6;
+  --blue:#38bdf8;
+  --grad:linear-gradient(90deg,#8b5cf6,#38bdf8);
+  --radius:14px;
 }
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
 body{
- margin:0;background:var(--bg);color:var(--text);
- font-family:Inter,Arial,sans-serif;
+  font-family:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;
+  background:radial-gradient(1200px 600px at 80% -10%,rgba(139,92,246,.12),transparent),
+             radial-gradient(1000px 500px at 0% 110%,rgba(56,189,248,.10),transparent),
+             var(--bg);
+  color:var(--text);min-height:100vh;
 }
+a{color:var(--blue);text-decoration:none}
+
+/* ---------- Cabeçalho ---------- */
 header{
- height:70px;padding:0 7%;display:flex;
- align-items:center;justify-content:space-between;
- border-bottom:1px solid var(--border);
- background:#0c0f18;
+  position:sticky;top:0;z-index:50;
+  background:rgba(7,8,15,.85);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
 }
-.logo{font-size:21px;font-weight:900;letter-spacing:1px}
-.logo span{color:var(--purple)}
-.status{font-size:12px;color:#aaa}
-.container{max-width:1200px;margin:auto;padding:30px 20px}
-.hero{
- padding:38px;border:1px solid #30294d;border-radius:18px;
- background:radial-gradient(ellipse at 90% 10%,#38256a,transparent 45%),
- linear-gradient(120deg,#19132c,#111827);
- margin-bottom:25px;
+.header-inner{max-width:1200px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.25rem;letter-spacing:.5px}
+.logo .mark{
+  width:38px;height:38px;border-radius:10px;display:grid;place-items:center;
+  background:var(--grad);color:#07080f;font-weight:900;font-size:1.1rem;
+  box-shadow:0 0 18px rgba(139,92,246,.45);
 }
-.hero h1{font-size:34px;margin:0 0 10px}
-.hero h1 span{color:#a98cff}
-.hero p{color:#a8aec0;font-size:14px;line-height:1.6;margin:0}
-.toolbar{display:flex;gap:12px;margin:25px 0}
-.search{flex:1}
-input{
- width:100%;height:48px;padding:0 15px;
- background:var(--panel);border:1px solid var(--border);
- color:white;border-radius:10px;outline:none;
+.logo span.grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.badge-win{
+  font-size:.72rem;padding:4px 10px;border:1px solid var(--border);border-radius:999px;
+  color:var(--muted);background:rgba(56,189,248,.06);white-space:nowrap;
 }
-input:focus{border-color:var(--purple)}
-button{
- border:0;background:var(--purple);color:white;
- padding:0 18px;border-radius:9px;font-weight:bold;
- cursor:pointer;
+
+/* ---------- Busca / filtros ---------- */
+.controls{max-width:1200px;margin:0 auto;padding:26px 20px 6px;display:flex;flex-direction:column;gap:14px}
+.search-wrap{position:relative}
+.search-wrap input{
+  width:100%;padding:14px 16px 14px 46px;border-radius:12px;border:1px solid var(--border);
+  background:var(--card);color:var(--text);font-size:1rem;outline:none;transition:border .2s, box-shadow .2s;
 }
-button:hover{filter:brightness(1.2)}
-button:disabled{opacity:.5;cursor:wait}
-.heading{
- display:flex;align-items:center;justify-content:space-between;
- margin:28px 0 17px;
+.search-wrap input:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(139,92,246,.18)}
+.search-wrap svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);opacity:.6}
+.cats{display:flex;gap:8px;flex-wrap:wrap}
+.cat-btn{
+  padding:8px 16px;border-radius:999px;border:1px solid var(--border);background:var(--card);
+  color:var(--muted);cursor:pointer;font-size:.85rem;transition:all .2s;
 }
-.heading h2{font-size:19px;margin:0}
-.counter{color:var(--muted);font-size:12px}
+.cat-btn:hover{border-color:var(--purple);color:var(--text)}
+.cat-btn.active{background:var(--grad);color:#07080f;border-color:transparent;font-weight:700}
+.counter{color:var(--muted);font-size:.9rem}
+.counter b{color:var(--text)}
+
+/* ---------- Grade de cards ---------- */
+main{max-width:1200px;margin:0 auto;padding:20px}
 .grid{
- display:grid;
- grid-template-columns:repeat(auto-fill,minmax(205px,1fr));
- gap:17px;
+  display:grid;gap:20px;
+  grid-template-columns:repeat(auto-fill,minmax(250px,1fr));
 }
 .card{
- background:var(--panel);border:1px solid var(--border);
- border-radius:13px;overflow:hidden;transition:.2s;
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  overflow:hidden;display:flex;flex-direction:column;
+  transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease;
+  animation:fadeUp .4s ease both;
 }
-.card:hover{
- transform:translateY(-4px);border-color:var(--purple);
+.card:hover{transform:translateY(-5px);border-color:rgba(139,92,246,.55);box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 24px rgba(139,92,246,.12)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.thumb{position:relative;aspect-ratio:3/4;background:#0a0c18;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s}
+.card:hover .thumb img{transform:scale(1.05)}
+.thumb .ph{position:absolute;inset:0;display:grid;place-items:center;color:#2a2f55;font-size:2.4rem}
+.cat-tag{
+  position:absolute;top:10px;left:10px;padding:4px 10px;border-radius:999px;font-size:.7rem;font-weight:700;
+  background:rgba(7,8,15,.75);border:1px solid var(--border);color:var(--blue);backdrop-filter:blur(4px);
 }
-.cover{
- display:block;width:100%;aspect-ratio:3/4;
- object-fit:cover;background:#202439;
+.size-tag{
+  position:absolute;bottom:10px;right:10px;padding:4px 10px;border-radius:999px;font-size:.72rem;font-weight:600;
+  background:rgba(7,8,15,.75);border:1px solid var(--border);color:var(--text);backdrop-filter:blur(4px);
 }
-.content{padding:13px}
-.name{font-size:14px;line-height:1.4;min-height:38px;margin:0 0 9px}
-.details{
- display:flex;justify-content:space-between;gap:5px;
- color:var(--muted);font-size:11px;margin-bottom:12px;
+.card-body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px;flex:1}
+.card-body h3{font-size:1rem;line-height:1.35;min-height:2.7em}
+.card-body p{color:var(--muted);font-size:.83rem;line-height:1.5;flex:1}
+.actions{display:flex;gap:8px}
+.btn-dl{
+  flex:1;padding:11px 12px;border:none;border-radius:10px;cursor:pointer;font-weight:700;font-size:.85rem;
+  background:var(--grad);color:#07080f;transition:filter .2s,transform .1s;text-align:center;display:inline-flex;align-items:center;justify-content:center;gap:7px;
 }
-.source{
- display:block;font-size:12px;color:#a98cff;
- text-decoration:none;margin-bottom:13px;
- overflow-wrap:anywhere;
+.btn-dl:hover{filter:brightness(1.15)}
+.btn-dl:active{transform:scale(.98)}
+.btn-src{
+  padding:11px 13px;border-radius:10px;border:1px solid var(--border);color:var(--muted);
+  font-size:.8rem;display:inline-flex;align-items:center;transition:all .2s;white-space:nowrap;
 }
-.source:hover{text-decoration:underline}
-.source.missing{color:#737b8c;pointer-events:none}
-.download{height:39px;width:100%;font-size:12px}
-.message{
- grid-column:1/-1;text-align:center;padding:45px 15px;
- border:1px solid var(--border);border-radius:12px;
- background:var(--panel);color:var(--muted);
+.btn-src:hover{color:var(--text);border-color:var(--blue)}
+
+/* ---------- Estados (loading / erro / vazio) ---------- */
+.state{max-width:1200px;margin:0 auto;padding:70px 20px;text-align:center}
+.spinner{
+  width:52px;height:52px;margin:0 auto 20px;border-radius:50%;
+  border:3px solid var(--border);border-top-color:var(--purple);border-right-color:var(--blue);
+  animation:spin .9s linear infinite;
 }
+@keyframes spin{to{transform:rotate(360deg)}}
+.state h2{margin-bottom:8px}
+.state p{color:var(--muted);max-width:480px;margin:0 auto}
+.btn-retry{
+  margin-top:20px;padding:12px 28px;border:none;border-radius:10px;cursor:pointer;font-weight:700;
+  background:var(--grad);color:#07080f;
+}
+/* skeleton */
+.skeleton{border-radius:var(--radius);overflow:hidden;border:1px solid var(--border);background:var(--card)}
+.sk{position:relative;overflow:hidden;background:#161933}
+.sk::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent,rgba(139,92,246,.10),transparent);
+  animation:shimmer 1.4s infinite;
+}
+@keyframes shimmer{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.sk-thumb{height:0;padding-bottom:133%}
+.sk-line{height:12px;border-radius:6px;margin:12px 16px 0}
+.sk-line.short{width:55%;margin-bottom:16px}
+.sk-btn{height:40px;border-radius:10px;margin:14px 16px 16px}
+
+/* ---------- Rodapé ---------- */
 footer{
- text-align:center;padding:25px;color:#777f91;
- border-top:1px solid var(--border);margin-top:40px;
- font-size:12px;
+  margin-top:50px;border-top:1px solid var(--border);padding:28px 20px;text-align:center;color:var(--muted);font-size:.85rem;
 }
+footer .foot-logo{font-weight:800;color:var(--text);margin-bottom:6px}
+
 @media(max-width:600px){
- header{padding:0 16px}
- .logo{font-size:17px}
- .container{padding:20px 13px}
- .hero{padding:25px 19px}
- .hero h1{font-size:27px}
- .toolbar{flex-direction:column}
- button{height:44px}
- .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
- .content{padding:10px}
- .name{font-size:12px}
+  .header-inner{justify-content:center}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+  .card-body h3{font-size:.9rem;min-height:2.5em}
+  .card-body p{display:none}
 }
 </style>
 </head>
-
 <body>
 
 <header>
- <div class="logo">KALIDADE<span> TORRENT</span></div>
- <div class="status" id="status">● Conectando...</div>
+  <div class="header-inner">
+    <div class="logo">
+      <div class="mark">K</div>
+      <div><span class="grad">KALIDADE</span> TORRENT</div>
+    </div>
+    <span class="badge-win">🎮 Todos os jogos são para PC — Windows</span>
+  </div>
 </header>
 
-<main class="container">
-
- <section class="hero">
-  <h1>Biblioteca <span>de Jogos</span></h1>
-  <p>Encontre, pesquise e baixe jogos para Windows PC.</p>
- </section>
-
- <div class="toolbar">
-  <div class="search">
-   <input id="search" type="search" placeholder="Pesquisar jogos...">
+<div class="controls">
+  <div class="search-wrap">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8a90b8" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+    <input id="search" type="text" placeholder="Pesquisar jogo por nome..." autocomplete="off">
   </div>
-  <button id="refresh">↻ Atualizar</button>
- </div>
+  <div class="cats" id="cats"></div>
+  <div class="counter" id="counter"></div>
+</div>
 
- <div class="heading">
-  <h2>🎮 Catálogo</h2>
-  <span class="counter" id="counter">0 jogos</span>
- </div>
-
- <section class="grid" id="catalog">
-  <div class="message">Carregando biblioteca...</div>
- </section>
-
+<main>
+  <div class="grid" id="grid"></div>
+  <div class="state" id="loading">
+    <div class="spinner"></div>
+    <h2>Carregando catálogo...</h2>
+    <p>Buscando jogos no repositório. Aguarde um momento.</p>
+  </div>
+  <div class="state" id="error" style="display:none">
+    <h2>⚠️ Não foi possível carregar o catálogo</h2>
+    <p id="errorMsg">Ocorreu um erro inesperado.</p>
+    <button class="btn-retry" onclick="init()">Tentar novamente</button>
+  </div>
+  <div class="state" id="empty" style="display:none">
+    <h2>🔍 Nenhum jogo encontrado</h2>
+    <p>Tente outro termo de pesquisa ou selecione outra categoria.</p>
+  </div>
 </main>
 
-<footer>KALIDADE TORRENT · Desenvolvido por KALIDADE</footer>
+<footer>
+  <div class="foot-logo">KALIDADE TORRENT</div>
+  <div>Catálogo de jogos para <b>PC Windows</b> via torrent • Arquivos hospedados no GitHub</div>
+  <div style="margin-top:8px">Use um cliente torrent como qBittorrent ou uTorrent para baixar os arquivos .torrent</div>
+</footer>
 
 <script>
-"use strict";
+/* ============================================================
+   KALIDADE TORRENT — Lógica principal
+   ============================================================ */
+const API_URL = 'https://api-kalidade.vercel.app/api/github.js?repo=kalidade-br/kalidade';
+const TARGET_FOLDER = 'baixar-jogos-via-torrent'; // pasta do catálogo
 
-const API =
-"https://api-kalidade.vercel.app/api/github.js?repo=kalidade-br/kalidade";
+const grid      = document.getElementById('grid');
+const loadingEl = document.getElementById('loading');
+const errorEl   = document.getElementById('error');
+const emptyEl   = document.getElementById('empty');
+const counterEl = document.getElementById('counter');
+const catsEl    = document.getElementById('cats');
+const searchEl  = document.getElementById('search');
 
-const FOLDER = "baixar-jogos-via-torrent";
+let ALL_GAMES = [];   // jogos aprovados na validação
+let activeCategory = 'Todos';
+let activeQuery = '';
 
-const catalog = document.getElementById("catalog");
-const statusEl = document.getElementById("status");
-const counter = document.getElementById("counter");
-const search = document.getElementById("search");
+/* ------------------------------------------------------------
+   1. Busca recursiva na árvore data.files
+   A API retorna data.files como OBJETO (chave -> nó).
+   Nós: { type:'file'|'folder', path, url, raw, children:{} }
+   ------------------------------------------------------------ */
 
-let games = [];
-let busy = false;
+/**
+ * Percorre toda a árvore (todos os children, recursivamente).
+ * Retorna uma lista achatada de nós ARQUIVO com { path, name, raw, url, parentPath }.
+ * Não depende de type === 'folder' nem de comparação rígida de caminho:
+ * apenas desce em qualquer nó que possua "children".
+ */
+function collectAllFiles(node, parentPath, out, foldersOut) {
+  if (!node || typeof node !== 'object') return;
 
-/* =================================================
-   LOCALIZAR PASTAS EM TODA A RESPOSTA DA API
-================================================= */
+  // Pode ser um mapa de nós (objeto) ou um array de nós
+  const entries = Array.isArray(node)
+    ? node.map((v, i) => [String(i), v])
+    : Object.entries(node);
 
-function findFolder(node,target){
+  for (const [key, child] of entries) {
+    if (!child || typeof child !== 'object') continue;
 
- if(!node || typeof node !== "object") return null;
+    // Caminho do nó: prioriza child.path; senão deriva do pai + chave
+    const path = typeof child.path === 'string' && child.path
+      ? child.path
+      : (parentPath ? parentPath + '/' + key : key);
+    const name = path.split('/').pop();
+    const isFolder = !!child.children; // desce em qualquer nó com children
 
- if(Array.isArray(node)){
-  for(const item of node){
-   const found = findFolder(item,target);
-   if(found) return found;
+    if (isFolder) {
+      if (foldersOut) foldersOut.push(path);
+      collectAllFiles(child.children, path, out, foldersOut);
+    } else {
+      // Arquivo: mantém apenas se tiver URL raw real retornada pela API
+      const raw = typeof child.raw === 'string' ? child.raw : null;
+      if (raw) out.push({ path, name, raw, url: child.url || null, parentPath });
+    }
   }
-  return null;
- }
-
- if(node.path === target && node.type === "folder"){
-  return node;
- }
-
- if(node.children){
-  for(const key of Object.keys(node.children)){
-   const found = findFolder(node.children[key],target);
-   if(found) return found;
-  }
- }
-
- return null;
 }
 
-/* =================================================
-   PERCORRER TODOS OS ARQUIVOS DA PASTA
-================================================= */
-
-function collectFiles(node,result=[]){
-
- if(!node || typeof node !== "object") return result;
-
- if(Array.isArray(node)){
-  node.forEach(item=>collectFiles(item,result));
-  return result;
- }
-
- if(node.type === "file" && node.path){
-  result.push(node);
- }
-
- if(node.children){
-  Object.values(node.children).forEach(item=>{
-   collectFiles(item,result);
-  });
- }
-
- return result;
+/**
+ * Localiza recursivamente um arquivo pelo nome exato (case-insensitive)
+ * em toda a árvore. Retorna lista de candidatos (pode haver mais de um list.json).
+ */
+function findFilesByName(files, targetName) {
+  const target = targetName.toLowerCase();
+  return files.filter(f => f.name.toLowerCase() === target);
 }
 
-/* =================================================
-   URL RAW DA API
-================================================= */
-
-function getRaw(file){
- return file?.raw ||
-        file?.download_url ||
-        file?.raw_url ||
-        null;
+/**
+ * Reúne todos os arquivos dentro de uma pasta (e subpastas), dado o prefixo do caminho.
+ * Comparação por prefixo de caminho + "não é a própria pasta".
+ */
+function getFilesUnderFolder(files, folderPath) {
+  const prefix = folderPath.replace(/\/+$/, '') + '/';
+  return files.filter(f => f.path.startsWith(prefix));
 }
 
-/* =================================================
-   LER JSON DO GITHUB
-================================================= */
+/* ------------------------------------------------------------
+   2. Leitura e validação do list.json + torrents
+   ------------------------------------------------------------ */
 
-async function readJSON(file){
-
- const url = getRaw(file);
-
- if(!url) throw new Error("list.json não possui URL raw");
-
- const response = await fetch(url,{
-  cache:"no-store"
- });
-
- if(!response.ok){
-  throw new Error("Erro HTTP ao carregar list.json: "+response.status);
- }
-
- const json = await response.json();
-
- return Array.isArray(json) ? json : json.games || [];
+function isValidImage(v) {
+  return typeof v === 'string' && (
+    /^https?:\/\//i.test(v) || /^data:image\//i.test(v)
+  );
 }
 
-/* =================================================
-   TAMANHO
-================================================= */
-
-function formatSize(bytes){
-
- bytes = Number(bytes)||0;
-
- if(!bytes) return "Tamanho desconhecido";
-
- const units=["B","KB","MB","GB"];
- let i=0;
-
- while(bytes>=1024 && i<3){
-  bytes/=1024;
-  i++;
- }
-
- return bytes.toFixed(2)+" "+units[i];
-}
-
-/* =================================================
-   NORMALIZAR CAMINHOS
-================================================= */
-
-function normalizePath(path){
-
- return String(path||"")
-  .replace(/\\/g,"/")
-  .replace(/^\/+/,"")
-  .replace(/^baixar-jogos-via-torrent\//,"");
-}
-
-/* =================================================
-   VALIDAR ORIGEM
-================================================= */
-
-function validSource(value){
-
- if(typeof value!=="string" || !value.trim()) return "";
-
- try{
-  const url=new URL(value);
-
-  if(url.protocol==="https:" || url.protocol==="http:"){
-   return url.href;
-  }
-
- }catch{}
-
- return "";
-}
-
-/* =================================================
-   IMAGEM
-================================================= */
-
-function validImage(value){
-
- if(typeof value!=="string") return "";
-
- value=value.trim();
-
- if(/^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(value)){
-  return value;
- }
-
- try{
-  const url=new URL(value);
-
-  if(url.protocol==="https:" || url.protocol==="http:"){
-   return url.href;
-  }
-
- }catch{}
-
- return "";
-}
-
-/* =================================================
-   RENDERIZAR CATÁLOGO
-================================================= */
-
-function render(){
-
- const term=search.value.trim().toLowerCase();
-
- const filtered=games.filter(game=>
-  game.name.toLowerCase().includes(term) ||
-  game.file.toLowerCase().includes(term)
- );
-
- counter.textContent=filtered.length+
-  (filtered.length===1?" jogo":" jogos");
-
- catalog.replaceChildren();
-
- if(!filtered.length){
-
-  const empty=document.createElement("div");
-  empty.className="message";
-  empty.textContent="Nenhum jogo encontrado.";
-  catalog.appendChild(empty);
-  return;
- }
-
- filtered.forEach(game=>{
-
-  const card=document.createElement("article");
-  card.className="card";
-
-  const cover=document.createElement("img");
-  cover.className="cover";
-  cover.alt=game.name;
-  cover.loading="lazy";
-
-  if(game.img){
-   cover.src=game.img;
-  }else{
-   cover.alt="Capa não cadastrada";
-  }
-
-  cover.onerror=()=>{
-   cover.removeAttribute("src");
-   cover.style.background="#202439";
+/** Normaliza um item do list.json (aceita torrent/file e image/img). */
+function normalizeGame(g) {
+  if (!g || typeof g !== 'object') return null;
+  const name = (g.name || '').toString().trim();
+  const torrent = (g.torrent || g.file || '').toString().trim();
+  if (!name || !torrent) return null; // ignora entradas vazias/incompletas
+  return {
+    id: (g.id || name.toLowerCase().replace(/\s+/g, '-')),
+    name,
+    description: (g.description || 'Jogo para PC Windows disponível para download via torrent.').toString(),
+    image: isValidImage(g.image || g.img) ? (g.image || g.img) : null,
+    source: /^https?:\/\//i.test(g.source || '') ? g.source : null,
+    torrentFile: torrent.replace(/^\.?\//, ''),
+    size: (g.size || '').toString().trim(),
+    category: (g.category || 'Sem categoria').toString().trim() || 'Sem categoria'
   };
-
-  const content=document.createElement("div");
-  content.className="content";
-
-  const name=document.createElement("h3");
-  name.className="name";
-  name.textContent=game.name;
-
-  const details=document.createElement("div");
-  details.className="details";
-
-  const type=document.createElement("span");
-  type.textContent="TORRENT";
-
-  const size=document.createElement("span");
-  size.textContent=formatSize(game.size);
-
-  details.append(type,size);
-
-  const source=document.createElement("a");
-  source.className="source";
-
-  if(game.source){
-   source.href=game.source;
-   source.target="_blank";
-   source.rel="noopener noreferrer";
-   source.textContent="↗ Ver origem";
-  }else{
-   source.textContent="Origem não informada";
-   source.classList.add("missing");
-  }
-
-  const button=document.createElement("button");
-  button.className="download";
-  button.textContent="↓ Baixar torrent";
-
-  button.onclick=()=>downloadGame(game,button);
-
-  content.append(name,details,source,button);
-  card.append(cover,content);
-  catalog.append(card);
- });
 }
 
-/* =================================================
-   DOWNLOAD
-================================================= */
+async function loadCatalog() {
+  console.log('[KALIDADE] Buscando árvore do repositório em:', API_URL);
 
-async function downloadGame(game,button){
+  let res;
+  try {
+    res = await fetch(API_URL, { cache: 'no-store' });
+  } catch (e) {
+    throw new Error('Falha de rede ao contatar a API do repositório. Verifique sua conexão.');
+  }
+  if (!res.ok) throw new Error('API indisponível (HTTP ' + res.status + ').');
 
- if(!game.url || button.disabled) return;
+  let api;
+  try {
+    api = await res.json();
+  } catch (e) {
+    throw new Error('Resposta da API não é um JSON válido.');
+  }
+  console.log('[KALIDADE] Resposta recebida da API:', api);
 
- button.disabled=true;
- button.textContent="Preparando...";
+  if (!api || api.success !== true || !api.files) {
+    throw new Error('Resposta da API em formato inesperado (campo "files" ausente).');
+  }
 
- try{
+  // --- Achata toda a árvore ---
+  const files = [];   // todos os arquivos da árvore
+  const folders = []; // todas as pastas da árvore
+  collectAllFiles(api.files, '', files, folders);
 
-  const response=await fetch(game.url);
+  console.log('[KALIDADE] Quantidade de arquivos encontrados:', files.length, '(API informou:', (api.total && api.total.files) || 'n/a', ')');
+  console.log('[KALIDADE] Quantidade de pastas encontradas:', folders.length, '(API informou:', (api.total && api.total.folders) || api.total && api.total.folder || 'n/a', ')');
 
-  if(!response.ok) throw new Error("Erro no download");
+  // --- Busca recursiva por list.json (nome exato, case-insensitive) ---
+  const candidates = findFilesByName(files, 'list.json');
+  console.log('[KALIDADE] Candidatos list.json encontrados:', candidates.map(c => c.path));
 
-  const blob=await response.blob();
-  const objectURL=URL.createObjectURL(blob);
+  if (candidates.length === 0) {
+    // Depuração: mostra todos os .json da árvore para facilitar diagnóstico
+    const jsonFiles = files.filter(f => f.name.toLowerCase().endsWith('.json'));
+    console.warn('[KALIDADE] Nenhum list.json encontrado. Arquivos JSON presentes na árvore:',
+      jsonFiles.map(f => f.path));
+    throw new Error('Arquivo list.json não encontrado na árvore do repositório.');
+  }
 
-  const link=document.createElement("a");
-  link.href=objectURL;
-  link.download=game.file.split("/").pop();
+  // Prioriza o list.json dentro da pasta do catálogo; caso não exista, usa o primeiro candidato
+  const listNode =
+    candidates.find(c => c.path.toLowerCase().includes(TARGET_FOLDER.toLowerCase() + '/')) ||
+    candidates[0];
+  console.log('[KALIDADE] Caminho do list.json utilizado:', listNode.path);
 
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
+  // --- Baixa e valida o list.json ---
+  let listJson;
+  try {
+    const listRes = await fetch(listNode.raw, { cache: 'no-store' });
+    if (!listRes.ok) throw new Error('HTTP ' + listRes.status);
+    listJson = await listRes.json();
+  } catch (e) {
+    throw new Error('Falha ao baixar/interpretar o list.json (' + e.message + ').');
+  }
+  console.log('[KALIDADE] Conteúdo do list.json carregado:', listJson);
 
-  button.textContent="✓ Download iniciado";
+  const rawGames = Array.isArray(listJson) ? listJson : (Array.isArray(listJson.games) ? listJson.games : null);
+  if (!rawGames) {
+    throw new Error('list.json inválido: nenhuma lista de jogos encontrada (esperado campo "games").');
+  }
+  console.log('[KALIDADE] Quantidade de jogos no JSON:', rawGames.length);
 
-  setTimeout(()=>URL.revokeObjectURL(objectURL),30000);
+  // --- Validação dos torrents ---
+  // Localiza a pasta do catálogo recursivamente (qualquer nó cujo caminho termine com a pasta alvo),
+  // sem depender de type === 'folder'.
+  const folderCandidates = folders
+    .filter(p => p.toLowerCase().split('/').includes(TARGET_FOLDER.toLowerCase()));
+  // fallback: deriva a pasta do próprio caminho do list.json
+  const folderPath = folderCandidates.length
+    ? folderCandidates[0]
+    : listNode.path.split('/').slice(0, -1).join('/');
+  console.log('[KALIDADE] Pasta do catálogo localizada em:', folderPath);
 
- }catch(error){
+  // Arquivos reais DENTRO da pasta do catálogo (e subpastas) — não confunde com outras pastas
+  const folderFiles = getFilesUnderFolder(files, folderPath);
+  const torrentFiles = folderFiles.filter(f => f.name.toLowerCase().endsWith('.torrent'));
+  console.log('[KALIDADE] Quantidade de torrents encontrados na pasta:', torrentFiles.length,
+    torrentFiles.map(t => t.name));
 
-  console.error(error);
+  // Mapa: nome em minúsculo -> nó do arquivo .torrent (para casar por nome e por caminho relativo)
+  const torrentByName = new Map();
+  for (const t of torrentFiles) {
+    torrentByName.set(t.name.toLowerCase(), t);
+    torrentByName.set(t.path.toLowerCase(), t);
+  }
 
-  button.textContent="Abrir arquivo";
-
-  button.onclick=()=>window.open(
-   game.url,"_blank","noopener"
-  );
-
- }finally{
-
-  button.disabled=false;
-
-  setTimeout(()=>{
-   if(button.isConnected && button.textContent!=="Abrir arquivo"){
-    button.textContent="↓ Baixar torrent";
-    button.onclick=()=>downloadGame(game,button);
-   }
-  },2500);
- }
+  // Normaliza + valida: o jogo só entra se o .torrent existir de verdade na pasta
+  const approved = [];
+  for (const g of rawGames) {
+    const game = normalizeGame(g);
+    if (!game) continue;
+    const rel = folderPath + '/' + game.torrentFile;
+    const node = torrentByName.get(game.torrentFile.toLowerCase()) ||
+                 torrentByName.get(rel.toLowerCase());
+    if (node) {
+      game.torrentUrl = node.raw; // URL raw REAL retornada pela API (nunca inventada)
+      approved.push(game);
+    } else {
+      console.warn('[KALIDADE] Torrent não encontrado na pasta — jogo ocultado:', game.name, '→', game.torrentFile);
+    }
+  }
+  console.log('[KALIDADE] Quantidade de jogos aprovados na validação:', approved.length);
+  return approved;
 }
 
-/* =================================================
-   CARREGAR API COMPLETA
-================================================= */
+/* ------------------------------------------------------------
+   3. Renderização, filtros e interação
+   ------------------------------------------------------------ */
 
-async function loadCatalog(){
+const FALLBACK_SVG = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400"><rect width="100%" height="100%" fill="#101223"/><text x="50%" y="50%" fill="#2a2f55" font-family="sans-serif" font-size="60" text-anchor="middle" dominant-baseline="middle">🎮</text></svg>'
+);
 
- if(busy) return;
+function makeCard(game, index) {
+  const card = document.createElement('article');
+  card.className = 'card';
+  card.style.animationDelay = Math.min(index * 60, 600) + 'ms';
 
- busy=true;
- statusEl.textContent="● Atualizando...";
+  const sizeTag = game.size ? '<span class="size-tag">' + escapeHtml(game.size) + '</span>' : '';
 
- catalog.innerHTML=
-  '<div class="message">Consultando todas as pastas...</div>';
+  card.innerHTML =
+    '<div class="thumb">' +
+      '<img src="' + (game.image ? escapeAttr(game.image) : FALLBACK_SVG) + '" alt="' + escapeAttr(game.name) + '" loading="lazy">' +
+      '<span class="cat-tag">' + escapeHtml(game.category) + '</span>' +
+      sizeTag +
+    '</div>' +
+    '<div class="card-body">' +
+      '<h3>' + escapeHtml(game.name) + '</h3>' +
+      '<p>' + escapeHtml(game.description) + '</p>' +
+      '<div class="actions">' +
+        '<a class="btn-dl" href="' + escapeAttr(game.torrentUrl) + '" download title="Baixar arquivo .torrent">⬇ Baixar .torrent</a>' +
+        (game.source
+          ? '<a class="btn-src" href="' + escapeAttr(game.source) + '" target="_blank" rel="noopener noreferrer">Ver origem ↗</a>'
+          : '') +
+      '</div>' +
+    '</div>';
 
- try{
-
-  /* 1. Consultar API */
-
-  const response=await fetch(API,{
-   cache:"no-store"
+  // Fallback de imagem em caso de erro de carregamento
+  const img = card.querySelector('img');
+  img.addEventListener('error', () => {
+    console.warn('[KALIDADE] Falha ao carregar imagem do jogo:', game.name, '→', game.image);
+    img.src = FALLBACK_SVG;
+    img.onerror = null; // evita loop caso o fallback falhe
   });
 
-  if(!response.ok){
-   throw new Error("API HTTP "+response.status);
-  }
+  return card;
+}
 
-  const data=await response.json();
-
-  if(!data.success || !data.files){
-   throw new Error("Estrutura da API inválida");
-  }
-
-  /* 2. Encontrar a pasta desejada */
-
-  const folder=findFolder(data.files,FOLDER);
-
-  if(!folder){
-   throw new Error("Pasta "+FOLDER+" não encontrada na API");
-  }
-
-  /* 3. Percorrer arquivos e subpastas */
-
-  const files=collectFiles(folder);
-
-  /* 4. Encontrar list.json */
-
-  const metadataFile=files.find(file=>
-   file.path.split("/").pop().toLowerCase()==="list.json"
-  );
-
-  if(!metadataFile){
-   throw new Error("list.json não encontrado na pasta");
-  }
-
-  /* 5. Ler metadados */
-
-  const metadata=await readJSON(metadataFile);
-
-  /* 6. Criar índice de arquivos existentes */
-
-  const existing=new Map();
-
-  files.forEach(file=>{
-
-   const relative=file.path.substring(
-    folder.path.length+1
-   );
-
-   existing.set(normalizePath(relative),file);
-
+function buildCategories() {
+  const cats = ['Todos', ...new Set(ALL_GAMES.map(g => g.category))];
+  catsEl.innerHTML = '';
+  cats.forEach(c => {
+    const btn = document.createElement('button');
+    btn.className = 'cat-btn' + (c === activeCategory ? ' active' : '');
+    btn.textContent = c;
+    btn.addEventListener('click', () => {
+      activeCategory = c;
+      catsEl.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      render();
+    });
+    catsEl.appendChild(btn);
   });
+}
 
-  /* 7. Validar cada jogo */
+function getFiltered() {
+  const q = activeQuery.trim().toLowerCase();
+  return ALL_GAMES.filter(g => {
+    const okCat = activeCategory === 'Todos' || g.category === activeCategory;
+    const okQ = !q || g.name.toLowerCase().includes(q) || g.description.toLowerCase().includes(q);
+    return okCat && okQ;
+  });
+}
 
-  games=metadata
-   .filter(item=>{
+function render() {
+  const list = getFiltered();
+  grid.innerHTML = '';
+  emptyEl.style.display = list.length ? 'none' : 'block';
+  counterEl.innerHTML = list.length
+    ? '<b>' + list.length + '</b> jogo' + (list.length > 1 ? 's' : '') + ' encontrado' + (list.length > 1 ? 's' : '')
+    : '';
+  list.forEach((g, i) => grid.appendChild(makeCard(g, i)));
+}
 
-    if(!item || typeof item.file!=="string") return false;
-    if(!/\.torrent$/i.test(item.file)) return false;
+function showSkeletons() {
+  grid.innerHTML = '';
+  loadingEl.style.display = 'none';
+  errorEl.style.display = 'none';
+  emptyEl.style.display = 'none';
+  for (let i = 0; i < 8; i++) {
+    const sk = document.createElement('div');
+    sk.className = 'skeleton';
+    sk.innerHTML = '<div class="sk sk-thumb"></div><div class="sk sk-line"></div><div class="sk sk-line"></div><div class="sk sk-line short"></div><div class="sk sk-btn"></div>';
+    grid.appendChild(sk);
+  }
+}
 
-    const path=normalizePath(item.file);
+function showError(msg) {
+  loadingEl.style.display = 'none';
+  emptyEl.style.display = 'none';
+  grid.innerHTML = '';
+  document.getElementById('errorMsg').textContent = msg;
+  errorEl.style.display = 'block';
+}
 
-    return existing.has(path);
-   })
-   .map(item=>{
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function escapeAttr(s) { return escapeHtml(s); }
 
-    const path=normalizePath(item.file);
-    const file=existing.get(path);
+/* ------------------------------------------------------------
+   4. Inicialização (com timeout de segurança para a API)
+   ------------------------------------------------------------ */
+async function init() {
+  showSkeletons();
+  loadingEl.style.display = 'block';
+  try {
+    // Não deixa o site travado se a API demorar: timeout de 30s
+    const games = await Promise.race([
+      loadCatalog(),
+      new Promise((_, rej) => setTimeout(() => rej(new Error('A API demorou demais para responder (timeout de 30s).')), 30000))
+    ]);
+    ALL_GAMES = games;
+    if (ALL_GAMES.length === 0) {
+      loadingEl.style.display = 'none';
+      showError('Nenhum jogo passou na validação de torrents. Verifique o list.json e os arquivos .torrent no repositório.');
+      return;
+    }
+    buildCategories();
+    render();
+    loadingEl.style.display = 'none';
+  } catch (e) {
+    console.error('[KALIDADE] Erro ao carregar o catálogo:', e);
+    showError(e.message || 'Erro desconhecido.');
+  }
+}
 
-    return {
-     file:item.file,
-     name:typeof item.name==="string" ? item.name : item.file,
-     img:validImage(item.img),
-     source:validSource(item.source),
-     size:file.size||file.bytes||0,
-     url:getRaw(file)
-    };
-
-   })
-   .filter(game=>game.url);
-
-  /* 8. Exibir */
-
-  statusEl.textContent="● Biblioteca online";
-
+// Pesquisa em tempo real
+searchEl.addEventListener('input', () => {
+  activeQuery = searchEl.value;
   render();
+});
 
- }catch(error){
-
-  console.error("KALIDADE:",error);
-
-  statusEl.textContent="● Erro";
-
-  catalog.replaceChildren();
-
-  const box=document.createElement("div");
-  box.className="message";
-
-  const title=document.createElement("h3");
-  title.textContent="Erro ao carregar catálogo";
-
-  const detail=document.createElement("p");
-  detail.textContent=error.message;
-
-  const retry=document.createElement("button");
-  retry.textContent="Tentar novamente";
-  retry.onclick=loadCatalog;
-
-  box.append(title,detail,retry);
-  catalog.append(box);
-
-  counter.textContent="Erro";
-
- }finally{
-  busy=false;
- }
-}
-
-/* EVENTOS */
-
-search.addEventListener("input",render);
-
-document.getElementById("refresh")
- .addEventListener("click",loadCatalog);
-
-loadCatalog();
-
+init();
 </script>
 </body>
 </html>
