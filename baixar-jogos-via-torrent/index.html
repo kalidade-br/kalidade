@@ -1,0 +1,743 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090b12">
+<title>KALIDADE TORRENT</title>
+
+<style>
+*{box-sizing:border-box}
+
+:root{
+ --bg:#090b12;
+ --panel:#121622;
+ --border:#252b3b;
+ --purple:#8758ff;
+ --text:#f5f5fa;
+ --muted:#9098ac;
+}
+
+body{
+ margin:0;
+ background:var(--bg);
+ color:var(--text);
+ font-family:Inter,Arial,sans-serif;
+}
+
+header{
+ height:75px;
+ padding:0 7%;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ border-bottom:1px solid var(--border);
+ background:#0c0f18;
+}
+
+.logo{
+ font-size:21px;
+ font-weight:900;
+ letter-spacing:1px;
+}
+
+.logo span{color:var(--purple)}
+
+.header-right{
+ display:flex;
+ align-items:center;
+ gap:10px;
+ color:#9e9eae;
+ font-size:12px;
+}
+
+.dot{
+ width:8px;
+ height:8px;
+ border-radius:50%;
+ background:#50dc8a;
+}
+
+.container{
+ max-width:1200px;
+ margin:auto;
+ padding:35px 22px;
+}
+
+.hero{
+ padding:38px;
+ border:1px solid #30294d;
+ border-radius:18px;
+ background:
+ radial-gradient(ellipse at 90% 10%,#38256a 0,transparent 45%),
+ linear-gradient(120deg,#19132c,#111827);
+ margin-bottom:28px;
+}
+
+.hero h1{
+ font-size:35px;
+ margin:0 0 10px;
+}
+
+.hero h1 span{color:#a98cff}
+
+.hero p{
+ color:#a8aec0;
+ margin:0;
+ line-height:1.6;
+ font-size:14px;
+}
+
+.toolbar{
+ display:flex;
+ gap:12px;
+ margin:25px 0;
+}
+
+.search-box{
+ flex:1;
+ position:relative;
+}
+
+.search-box input{
+ width:100%;
+ height:49px;
+ padding:0 16px 0 44px;
+ border:1px solid var(--border);
+ border-radius:11px;
+ background:var(--panel);
+ color:white;
+ outline:none;
+ font-size:14px;
+}
+
+.search-box input:focus{
+ border-color:var(--purple);
+}
+
+.search-icon{
+ position:absolute;
+ left:15px;
+ top:15px;
+ color:var(--muted);
+}
+
+button{
+ border:0;
+ cursor:pointer;
+ color:white;
+ background:var(--purple);
+ border-radius:10px;
+ padding:0 19px;
+ font-weight:700;
+}
+
+button:hover{filter:brightness(1.2)}
+
+button:disabled{
+ opacity:.6;
+ cursor:wait;
+}
+
+.section-header{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ margin:30px 0 18px;
+}
+
+.section-header h2{
+ font-size:19px;
+ margin:0;
+}
+
+.counter{
+ color:var(--muted);
+ font-size:12px;
+}
+
+.grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fill,minmax(205px,1fr));
+ gap:19px;
+}
+
+.card{
+ background:var(--panel);
+ border:1px solid var(--border);
+ border-radius:13px;
+ overflow:hidden;
+ transition:.2s;
+ min-width:0;
+}
+
+.card:hover{
+ transform:translateY(-5px);
+ border-color:#7653d7;
+ box-shadow:0 8px 30px #0005;
+}
+
+.cover{
+ width:100%;
+ aspect-ratio:3/4;
+ background:#1b2030;
+ display:block;
+ object-fit:cover;
+}
+
+.card-content{
+ padding:14px;
+}
+
+.game-title{
+ font-size:14px;
+ font-weight:750;
+ margin:0 0 9px;
+ min-height:34px;
+ line-height:1.4;
+}
+
+.game-info{
+ color:var(--muted);
+ font-size:11px;
+ margin-bottom:13px;
+ display:flex;
+ justify-content:space-between;
+ gap:5px;
+}
+
+.source{
+ display:block;
+ color:#a98cff;
+ font-size:12px;
+ margin-bottom:13px;
+ text-decoration:none;
+ overflow-wrap:anywhere;
+}
+
+.source:hover{
+ color:white;
+ text-decoration:underline;
+}
+
+.source.missing{
+ color:#777f91;
+ pointer-events:none;
+}
+
+.download{
+ width:100%;
+ height:39px;
+ border-radius:8px;
+ background:#7952e9;
+ font-size:12px;
+}
+
+.loading,.empty,.error{
+ background:var(--panel);
+ border:1px solid var(--border);
+ padding:45px 15px;
+ text-align:center;
+ border-radius:13px;
+ color:var(--muted);
+ grid-column:1/-1;
+}
+
+.loading-icon{
+ font-size:27px;
+ margin-bottom:12px;
+}
+
+footer{
+ border-top:1px solid var(--border);
+ text-align:center;
+ padding:25px;
+ color:#777f91;
+ font-size:12px;
+ margin-top:45px;
+}
+
+@media(max-width:600px){
+ header{padding:0 18px;height:65px}
+ .logo{font-size:17px}
+ .container{padding:22px 14px}
+ .hero{padding:25px 20px}
+ .hero h1{font-size:27px}
+ .toolbar{flex-direction:column}
+ button{height:45px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+ .card-content{padding:10px}
+ .game-title{font-size:12px}
+ .game-info{font-size:10px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">KALIDADE<span> TORRENT</span></div>
+ <div class="header-right">
+  <span class="dot"></span>
+  <span id="connection">Conectando...</span>
+ </div>
+</header>
+
+<main class="container">
+
+ <section class="hero">
+  <h1>Biblioteca <span>de Jogos</span></h1>
+  <p>
+   Explore o catálogo KALIDADE e encontre seus próximos jogos.
+   Jogos disponíveis para Windows PC.
+  </p>
+ </section>
+
+ <div class="toolbar">
+  <div class="search-box">
+   <span class="search-icon">⌕</span>
+   <input
+    type="search"
+    id="search"
+    placeholder="Pesquisar jogos..."
+    autocomplete="off">
+  </div>
+  <button id="refresh">↻ Atualizar</button>
+ </div>
+
+ <div class="section-header">
+  <h2>🎮 Catálogo de jogos</h2>
+  <span class="counter" id="counter">0 jogos</span>
+ </div>
+
+ <section class="grid" id="catalog">
+  <div class="loading">
+   <div class="loading-icon">◌</div>
+   Carregando jogos...
+  </div>
+ </section>
+
+</main>
+
+<footer>
+ KALIDADE TORRENT · Desenvolvido por KALIDADE
+</footer>
+
+<script>
+"use strict";
+
+const API =
+"https://api-kalidade.vercel.app/api/github.js?repo=kalidade-br/kalidade";
+
+const FOLDER = "baixar-jogos-via-torrent";
+
+const catalog = document.getElementById("catalog");
+const counter = document.getElementById("counter");
+const connection = document.getElementById("connection");
+const search = document.getElementById("search");
+
+let availableGames = [];
+let loading = false;
+
+/* Percorre os arquivos da API */
+
+function collectFiles(node,result=[]){
+
+ if(!node) return result;
+
+ if(Array.isArray(node)){
+  node.forEach(item=>collectFiles(item,result));
+  return result;
+ }
+
+ if(typeof node !== "object") return result;
+
+ if(node.type === "file" && node.path){
+  result.push(node);
+ }
+
+ if(node.children){
+  collectFiles(node.children,result);
+ }
+
+ if(node.files){
+  collectFiles(node.files,result);
+ }
+
+ return result;
+}
+
+/* Caminho relativo */
+
+function relativePath(path){
+
+ const prefix = FOLDER + "/";
+ const index = path.indexOf(prefix);
+
+ return index >= 0
+  ? path.substring(index+prefix.length)
+  : null;
+}
+
+/* URL direta */
+
+function rawURL(file){
+ return file.raw ||
+        file.download_url ||
+        file.raw_url ||
+        null;
+}
+
+/* Busca conteúdo dos arquivos */
+
+async function getFileContent(file){
+
+ const url = rawURL(file);
+
+ if(!url){
+  throw new Error("Arquivo sem URL de download");
+ }
+
+ const response = await fetch(url);
+
+ if(!response.ok){
+  throw new Error("Erro ao ler "+file.path);
+ }
+
+ return await response.text();
+}
+
+/* Carrega list.json */
+
+async function getMetadata(allFiles){
+
+ const metadataFile = allFiles.find(file=>
+  relativePath(file.path) === "list.json"
+ );
+
+ if(!metadataFile){
+  throw new Error("list.json não encontrado");
+ }
+
+ const content = await getFileContent(metadataFile);
+ const json = JSON.parse(content);
+
+ return Array.isArray(json)
+  ? json
+  : (json.games || []);
+}
+
+/* Formata tamanho */
+
+function formatSize(bytes){
+
+ bytes = Number(bytes) || 0;
+
+ if(!bytes) return "Desconhecido";
+
+ const units = ["B","KB","MB","GB"];
+ let index=0;
+
+ while(bytes>=1024 && index<3){
+  bytes/=1024;
+  index++;
+ }
+
+ return bytes.toFixed(2)+" "+units[index];
+}
+
+/* Renderização */
+
+function render(){
+
+ const term = search.value.trim().toLowerCase();
+
+ const filtered = availableGames.filter(game=>
+  game.name.toLowerCase().includes(term) ||
+  game.file.toLowerCase().includes(term)
+ );
+
+ counter.textContent = filtered.length+
+  (filtered.length === 1 ? " jogo" : " jogos");
+
+ if(!filtered.length){
+  catalog.innerHTML = `
+   <div class="empty">
+    <div style="font-size:35px">🎮</div>
+    <h3>Nenhum jogo encontrado</h3>
+    <p>Não existem jogos correspondentes à pesquisa.</p>
+   </div>`;
+  return;
+ }
+
+ catalog.replaceChildren();
+
+ filtered.forEach(game=>{
+
+  const card = document.createElement("article");
+  card.className = "card";
+
+  const cover = document.createElement("img");
+  cover.className = "cover";
+  cover.src = game.img;
+  cover.alt = game.name;
+  cover.loading = "lazy";
+
+  cover.onerror = ()=>{
+   cover.removeAttribute("src");
+   cover.style.background = "#202439";
+   cover.alt = "Capa indisponível";
+  };
+
+  const content = document.createElement("div");
+  content.className = "card-content";
+
+  const title = document.createElement("h3");
+  title.className = "game-title";
+  title.textContent = game.name;
+
+  const info = document.createElement("div");
+  info.className = "game-info";
+
+  const type = document.createElement("span");
+  type.textContent = "TORRENT";
+
+  const size = document.createElement("span");
+  size.textContent = formatSize(game.size);
+
+  info.append(type,size);
+
+  const source = document.createElement("a");
+  source.className = "source";
+
+  if(game.source){
+   source.href = game.source;
+   source.textContent = "↗ Ver origem";
+   source.target = "_blank";
+   source.rel = "noopener noreferrer";
+  }else{
+   source.textContent = "Origem não informada";
+   source.classList.add("missing");
+  }
+
+  const button = document.createElement("button");
+  button.className = "download";
+  button.textContent = "↓ Baixar torrent";
+
+  button.addEventListener("click",()=>{
+   downloadGame(game,button);
+  });
+
+  content.append(title,info,source,button);
+  card.append(cover,content);
+  catalog.append(card);
+
+ });
+}
+
+/* Download */
+
+async function downloadGame(game,button){
+
+ if(!game.url) return;
+
+ const original = button.textContent;
+
+ try{
+
+  button.disabled = true;
+  button.textContent = "Baixando...";
+
+  const response = await fetch(game.url);
+
+  if(!response.ok){
+   throw new Error("Falha no download");
+  }
+
+  const blob = await response.blob();
+  const objectURL = URL.createObjectURL(blob);
+
+  const link = document.createElement("a");
+  link.href = objectURL;
+  link.download = game.file;
+
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  setTimeout(()=>{
+   URL.revokeObjectURL(objectURL);
+  },30000);
+
+  button.textContent = "✓ Download iniciado";
+
+ }catch(error){
+
+  console.error(error);
+
+  button.textContent = "Abrir torrent";
+
+  button.onclick = ()=>{
+   window.open(game.url,"_blank","noopener");
+  };
+
+ }finally{
+
+  button.disabled = false;
+
+  setTimeout(()=>{
+   if(button.isConnected &&
+      button.textContent !== "Abrir torrent"){
+    button.textContent = original;
+   }
+  },2500);
+ }
+}
+
+/* Carregamento principal */
+
+async function loadCatalog(){
+
+ if(loading) return;
+
+ loading = true;
+
+ connection.textContent = "Atualizando...";
+
+ catalog.innerHTML = `
+  <div class="loading">
+   <div class="loading-icon">◌</div>
+   Consultando biblioteca...
+  </div>`;
+
+ try{
+
+  const response = await fetch(API,{
+   cache:"no-store"
+  });
+
+  if(!response.ok){
+   throw new Error("Erro ao consultar API");
+  }
+
+  const data = await response.json();
+
+  if(!data.success || !data.files){
+   throw new Error("Resposta inválida da API");
+  }
+
+  const allFiles = collectFiles(data.files);
+
+  const folderFiles = allFiles.filter(file=>
+   relativePath(file.path) !== null
+  );
+
+  const metadata = await getMetadata(allFiles);
+
+  /* Arquivos existentes */
+
+  const existing = new Map();
+
+  folderFiles.forEach(file=>{
+
+   const relative = relativePath(file.path);
+
+   if(!relative || relative === "list.json") return;
+
+   existing.set(relative,file);
+  });
+
+  /* Valida o torrent antes de mostrar o jogo */
+
+  availableGames = metadata
+   .filter(item=>
+    item &&
+    typeof item.file === "string" &&
+    typeof item.name === "string" &&
+    typeof item.img === "string" &&
+    item.img.trim() !== "" &&
+    /\.torrent$/i.test(item.file) &&
+    existing.has(item.file)
+   )
+   .map(item=>{
+
+    const file = existing.get(item.file);
+
+    return {
+     file:item.file,
+     name:item.name,
+     img:item.img,
+     source:validSource(item.source),
+     size:file.size || file.bytes || 0,
+     url:rawURL(file)
+    };
+
+   })
+   .filter(game=>game.url);
+
+  connection.textContent = "Biblioteca online";
+
+  render();
+
+ }catch(error){
+
+  console.error(error);
+
+  connection.textContent = "Erro de conexão";
+
+  catalog.innerHTML = `
+   <div class="error">
+    <div style="font-size:35px">⚠️</div>
+    <h3>Não foi possível carregar o catálogo</h3>
+    <p>${escapeText(error.message)}</p>
+    <button onclick="loadCatalog()">Tentar novamente</button>
+   </div>`;
+
+  counter.textContent = "Erro";
+
+ }finally{
+  loading = false;
+ }
+}
+
+/* Aceita somente links HTTP/HTTPS para a origem */
+
+function validSource(value){
+
+ if(typeof value !== "string") return "";
+
+ try{
+  const url = new URL(value);
+  return ["https:","http:"].includes(url.protocol)
+   ? url.href
+   : "";
+ }catch{
+  return "";
+ }
+}
+
+/* Segurança de texto */
+
+function escapeText(value){
+ return String(value).replace(/[&<>"']/g,c=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ })[c]);
+}
+
+/* Eventos */
+
+search.addEventListener("input",render);
+
+document.getElementById("refresh")
+ .addEventListener("click",loadCatalog);
+
+loadCatalog();
+
+</script>
+</body>
+</html>
