@@ -9,7 +9,6 @@
 
 <style>
 *{box-sizing:border-box}
-
 :root{
  --bg:#090b12;
  --panel:#121622;
@@ -18,258 +17,101 @@
  --text:#f5f5fa;
  --muted:#9098ac;
 }
-
 body{
- margin:0;
- background:var(--bg);
- color:var(--text);
+ margin:0;background:var(--bg);color:var(--text);
  font-family:Inter,Arial,sans-serif;
 }
-
 header{
- height:75px;
- padding:0 7%;
- display:flex;
- align-items:center;
- justify-content:space-between;
+ height:70px;padding:0 7%;display:flex;
+ align-items:center;justify-content:space-between;
  border-bottom:1px solid var(--border);
  background:#0c0f18;
 }
-
-.logo{
- font-size:21px;
- font-weight:900;
- letter-spacing:1px;
-}
-
+.logo{font-size:21px;font-weight:900;letter-spacing:1px}
 .logo span{color:var(--purple)}
-
-.header-right{
- display:flex;
- align-items:center;
- gap:10px;
- color:#9e9eae;
- font-size:12px;
-}
-
-.dot{
- width:8px;
- height:8px;
- border-radius:50%;
- background:#50dc8a;
-}
-
-.container{
- max-width:1200px;
- margin:auto;
- padding:35px 22px;
-}
-
+.status{font-size:12px;color:#aaa}
+.container{max-width:1200px;margin:auto;padding:30px 20px}
 .hero{
- padding:38px;
- border:1px solid #30294d;
- border-radius:18px;
- background:
- radial-gradient(ellipse at 90% 10%,#38256a 0,transparent 45%),
+ padding:38px;border:1px solid #30294d;border-radius:18px;
+ background:radial-gradient(ellipse at 90% 10%,#38256a,transparent 45%),
  linear-gradient(120deg,#19132c,#111827);
- margin-bottom:28px;
+ margin-bottom:25px;
 }
-
-.hero h1{
- font-size:35px;
- margin:0 0 10px;
-}
-
+.hero h1{font-size:34px;margin:0 0 10px}
 .hero h1 span{color:#a98cff}
-
-.hero p{
- color:#a8aec0;
- margin:0;
- line-height:1.6;
- font-size:14px;
+.hero p{color:#a8aec0;font-size:14px;line-height:1.6;margin:0}
+.toolbar{display:flex;gap:12px;margin:25px 0}
+.search{flex:1}
+input{
+ width:100%;height:48px;padding:0 15px;
+ background:var(--panel);border:1px solid var(--border);
+ color:white;border-radius:10px;outline:none;
 }
-
-.toolbar{
- display:flex;
- gap:12px;
- margin:25px 0;
-}
-
-.search-box{
- flex:1;
- position:relative;
-}
-
-.search-box input{
- width:100%;
- height:49px;
- padding:0 16px 0 44px;
- border:1px solid var(--border);
- border-radius:11px;
- background:var(--panel);
- color:white;
- outline:none;
- font-size:14px;
-}
-
-.search-box input:focus{
- border-color:var(--purple);
-}
-
-.search-icon{
- position:absolute;
- left:15px;
- top:15px;
- color:var(--muted);
-}
-
+input:focus{border-color:var(--purple)}
 button{
- border:0;
+ border:0;background:var(--purple);color:white;
+ padding:0 18px;border-radius:9px;font-weight:bold;
  cursor:pointer;
- color:white;
- background:var(--purple);
- border-radius:10px;
- padding:0 19px;
- font-weight:700;
 }
-
 button:hover{filter:brightness(1.2)}
-
-button:disabled{
- opacity:.6;
- cursor:wait;
+button:disabled{opacity:.5;cursor:wait}
+.heading{
+ display:flex;align-items:center;justify-content:space-between;
+ margin:28px 0 17px;
 }
-
-.section-header{
- display:flex;
- justify-content:space-between;
- align-items:center;
- margin:30px 0 18px;
-}
-
-.section-header h2{
- font-size:19px;
- margin:0;
-}
-
-.counter{
- color:var(--muted);
- font-size:12px;
-}
-
+.heading h2{font-size:19px;margin:0}
+.counter{color:var(--muted);font-size:12px}
 .grid{
  display:grid;
  grid-template-columns:repeat(auto-fill,minmax(205px,1fr));
- gap:19px;
+ gap:17px;
 }
-
 .card{
- background:var(--panel);
- border:1px solid var(--border);
- border-radius:13px;
- overflow:hidden;
- transition:.2s;
- min-width:0;
+ background:var(--panel);border:1px solid var(--border);
+ border-radius:13px;overflow:hidden;transition:.2s;
 }
-
 .card:hover{
- transform:translateY(-5px);
- border-color:#7653d7;
- box-shadow:0 8px 30px #0005;
+ transform:translateY(-4px);border-color:var(--purple);
 }
-
 .cover{
- width:100%;
- aspect-ratio:3/4;
- background:#1b2030;
- display:block;
- object-fit:cover;
+ display:block;width:100%;aspect-ratio:3/4;
+ object-fit:cover;background:#202439;
 }
-
-.card-content{
- padding:14px;
+.content{padding:13px}
+.name{font-size:14px;line-height:1.4;min-height:38px;margin:0 0 9px}
+.details{
+ display:flex;justify-content:space-between;gap:5px;
+ color:var(--muted);font-size:11px;margin-bottom:12px;
 }
-
-.game-title{
- font-size:14px;
- font-weight:750;
- margin:0 0 9px;
- min-height:34px;
- line-height:1.4;
-}
-
-.game-info{
- color:var(--muted);
- font-size:11px;
- margin-bottom:13px;
- display:flex;
- justify-content:space-between;
- gap:5px;
-}
-
 .source{
- display:block;
- color:#a98cff;
- font-size:12px;
- margin-bottom:13px;
- text-decoration:none;
+ display:block;font-size:12px;color:#a98cff;
+ text-decoration:none;margin-bottom:13px;
  overflow-wrap:anywhere;
 }
-
-.source:hover{
- color:white;
- text-decoration:underline;
+.source:hover{text-decoration:underline}
+.source.missing{color:#737b8c;pointer-events:none}
+.download{height:39px;width:100%;font-size:12px}
+.message{
+ grid-column:1/-1;text-align:center;padding:45px 15px;
+ border:1px solid var(--border);border-radius:12px;
+ background:var(--panel);color:var(--muted);
 }
-
-.source.missing{
- color:#777f91;
- pointer-events:none;
-}
-
-.download{
- width:100%;
- height:39px;
- border-radius:8px;
- background:#7952e9;
- font-size:12px;
-}
-
-.loading,.empty,.error{
- background:var(--panel);
- border:1px solid var(--border);
- padding:45px 15px;
- text-align:center;
- border-radius:13px;
- color:var(--muted);
- grid-column:1/-1;
-}
-
-.loading-icon{
- font-size:27px;
- margin-bottom:12px;
-}
-
 footer{
- border-top:1px solid var(--border);
- text-align:center;
- padding:25px;
- color:#777f91;
+ text-align:center;padding:25px;color:#777f91;
+ border-top:1px solid var(--border);margin-top:40px;
  font-size:12px;
- margin-top:45px;
 }
-
 @media(max-width:600px){
- header{padding:0 18px;height:65px}
+ header{padding:0 16px}
  .logo{font-size:17px}
- .container{padding:22px 14px}
- .hero{padding:25px 20px}
+ .container{padding:20px 13px}
+ .hero{padding:25px 19px}
  .hero h1{font-size:27px}
  .toolbar{flex-direction:column}
- button{height:45px}
- .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
- .card-content{padding:10px}
- .game-title{font-size:12px}
- .game-info{font-size:10px}
+ button{height:44px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .content{padding:10px}
+ .name{font-size:12px}
 }
 </style>
 </head>
@@ -278,51 +120,35 @@ footer{
 
 <header>
  <div class="logo">KALIDADE<span> TORRENT</span></div>
- <div class="header-right">
-  <span class="dot"></span>
-  <span id="connection">Conectando...</span>
- </div>
+ <div class="status" id="status">● Conectando...</div>
 </header>
 
 <main class="container">
 
  <section class="hero">
   <h1>Biblioteca <span>de Jogos</span></h1>
-  <p>
-   Explore o catálogo KALIDADE e encontre seus próximos jogos.
-   Jogos disponíveis para Windows PC.
-  </p>
+  <p>Encontre, pesquise e baixe jogos para Windows PC.</p>
  </section>
 
  <div class="toolbar">
-  <div class="search-box">
-   <span class="search-icon">⌕</span>
-   <input
-    type="search"
-    id="search"
-    placeholder="Pesquisar jogos..."
-    autocomplete="off">
+  <div class="search">
+   <input id="search" type="search" placeholder="Pesquisar jogos...">
   </div>
   <button id="refresh">↻ Atualizar</button>
  </div>
 
- <div class="section-header">
-  <h2>🎮 Catálogo de jogos</h2>
+ <div class="heading">
+  <h2>🎮 Catálogo</h2>
   <span class="counter" id="counter">0 jogos</span>
  </div>
 
  <section class="grid" id="catalog">
-  <div class="loading">
-   <div class="loading-icon">◌</div>
-   Carregando jogos...
-  </div>
+  <div class="message">Carregando biblioteca...</div>
  </section>
 
 </main>
 
-<footer>
- KALIDADE TORRENT · Desenvolvido por KALIDADE
-</footer>
+<footer>KALIDADE TORRENT · Desenvolvido por KALIDADE</footer>
 
 <script>
 "use strict";
@@ -333,403 +159,467 @@ const API =
 const FOLDER = "baixar-jogos-via-torrent";
 
 const catalog = document.getElementById("catalog");
+const statusEl = document.getElementById("status");
 const counter = document.getElementById("counter");
-const connection = document.getElementById("connection");
 const search = document.getElementById("search");
 
-let availableGames = [];
-let loading = false;
+let games = [];
+let busy = false;
 
-/* Percorre os arquivos da API */
+/* =================================================
+   LOCALIZAR PASTAS EM TODA A RESPOSTA DA API
+================================================= */
+
+function findFolder(node,target){
+
+ if(!node || typeof node !== "object") return null;
+
+ if(Array.isArray(node)){
+  for(const item of node){
+   const found = findFolder(item,target);
+   if(found) return found;
+  }
+  return null;
+ }
+
+ if(node.path === target && node.type === "folder"){
+  return node;
+ }
+
+ if(node.children){
+  for(const key of Object.keys(node.children)){
+   const found = findFolder(node.children[key],target);
+   if(found) return found;
+  }
+ }
+
+ return null;
+}
+
+/* =================================================
+   PERCORRER TODOS OS ARQUIVOS DA PASTA
+================================================= */
 
 function collectFiles(node,result=[]){
 
- if(!node) return result;
+ if(!node || typeof node !== "object") return result;
 
  if(Array.isArray(node)){
   node.forEach(item=>collectFiles(item,result));
   return result;
  }
 
- if(typeof node !== "object") return result;
-
  if(node.type === "file" && node.path){
   result.push(node);
  }
 
  if(node.children){
-  collectFiles(node.children,result);
- }
-
- if(node.files){
-  collectFiles(node.files,result);
+  Object.values(node.children).forEach(item=>{
+   collectFiles(item,result);
+  });
  }
 
  return result;
 }
 
-/* Caminho relativo */
+/* =================================================
+   URL RAW DA API
+================================================= */
 
-function relativePath(path){
-
- const prefix = FOLDER + "/";
- const index = path.indexOf(prefix);
-
- return index >= 0
-  ? path.substring(index+prefix.length)
-  : null;
-}
-
-/* URL direta */
-
-function rawURL(file){
- return file.raw ||
-        file.download_url ||
-        file.raw_url ||
+function getRaw(file){
+ return file?.raw ||
+        file?.download_url ||
+        file?.raw_url ||
         null;
 }
 
-/* Busca conteúdo dos arquivos */
+/* =================================================
+   LER JSON DO GITHUB
+================================================= */
 
-async function getFileContent(file){
+async function readJSON(file){
 
- const url = rawURL(file);
+ const url = getRaw(file);
 
- if(!url){
-  throw new Error("Arquivo sem URL de download");
- }
+ if(!url) throw new Error("list.json não possui URL raw");
 
- const response = await fetch(url);
+ const response = await fetch(url,{
+  cache:"no-store"
+ });
 
  if(!response.ok){
-  throw new Error("Erro ao ler "+file.path);
+  throw new Error("Erro HTTP ao carregar list.json: "+response.status);
  }
 
- return await response.text();
+ const json = await response.json();
+
+ return Array.isArray(json) ? json : json.games || [];
 }
 
-/* Carrega list.json */
-
-async function getMetadata(allFiles){
-
- const metadataFile = allFiles.find(file=>
-  relativePath(file.path) === "list.json"
- );
-
- if(!metadataFile){
-  throw new Error("list.json não encontrado");
- }
-
- const content = await getFileContent(metadataFile);
- const json = JSON.parse(content);
-
- return Array.isArray(json)
-  ? json
-  : (json.games || []);
-}
-
-/* Formata tamanho */
+/* =================================================
+   TAMANHO
+================================================= */
 
 function formatSize(bytes){
 
- bytes = Number(bytes) || 0;
+ bytes = Number(bytes)||0;
 
- if(!bytes) return "Desconhecido";
+ if(!bytes) return "Tamanho desconhecido";
 
- const units = ["B","KB","MB","GB"];
- let index=0;
+ const units=["B","KB","MB","GB"];
+ let i=0;
 
- while(bytes>=1024 && index<3){
+ while(bytes>=1024 && i<3){
   bytes/=1024;
-  index++;
+  i++;
  }
 
- return bytes.toFixed(2)+" "+units[index];
+ return bytes.toFixed(2)+" "+units[i];
 }
 
-/* Renderização */
+/* =================================================
+   NORMALIZAR CAMINHOS
+================================================= */
+
+function normalizePath(path){
+
+ return String(path||"")
+  .replace(/\\/g,"/")
+  .replace(/^\/+/,"")
+  .replace(/^baixar-jogos-via-torrent\//,"");
+}
+
+/* =================================================
+   VALIDAR ORIGEM
+================================================= */
+
+function validSource(value){
+
+ if(typeof value!=="string" || !value.trim()) return "";
+
+ try{
+  const url=new URL(value);
+
+  if(url.protocol==="https:" || url.protocol==="http:"){
+   return url.href;
+  }
+
+ }catch{}
+
+ return "";
+}
+
+/* =================================================
+   IMAGEM
+================================================= */
+
+function validImage(value){
+
+ if(typeof value!=="string") return "";
+
+ value=value.trim();
+
+ if(/^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(value)){
+  return value;
+ }
+
+ try{
+  const url=new URL(value);
+
+  if(url.protocol==="https:" || url.protocol==="http:"){
+   return url.href;
+  }
+
+ }catch{}
+
+ return "";
+}
+
+/* =================================================
+   RENDERIZAR CATÁLOGO
+================================================= */
 
 function render(){
 
- const term = search.value.trim().toLowerCase();
+ const term=search.value.trim().toLowerCase();
 
- const filtered = availableGames.filter(game=>
+ const filtered=games.filter(game=>
   game.name.toLowerCase().includes(term) ||
   game.file.toLowerCase().includes(term)
  );
 
- counter.textContent = filtered.length+
-  (filtered.length === 1 ? " jogo" : " jogos");
-
- if(!filtered.length){
-  catalog.innerHTML = `
-   <div class="empty">
-    <div style="font-size:35px">🎮</div>
-    <h3>Nenhum jogo encontrado</h3>
-    <p>Não existem jogos correspondentes à pesquisa.</p>
-   </div>`;
-  return;
- }
+ counter.textContent=filtered.length+
+  (filtered.length===1?" jogo":" jogos");
 
  catalog.replaceChildren();
 
+ if(!filtered.length){
+
+  const empty=document.createElement("div");
+  empty.className="message";
+  empty.textContent="Nenhum jogo encontrado.";
+  catalog.appendChild(empty);
+  return;
+ }
+
  filtered.forEach(game=>{
 
-  const card = document.createElement("article");
-  card.className = "card";
+  const card=document.createElement("article");
+  card.className="card";
 
-  const cover = document.createElement("img");
-  cover.className = "cover";
-  cover.src = game.img;
-  cover.alt = game.name;
-  cover.loading = "lazy";
+  const cover=document.createElement("img");
+  cover.className="cover";
+  cover.alt=game.name;
+  cover.loading="lazy";
 
-  cover.onerror = ()=>{
+  if(game.img){
+   cover.src=game.img;
+  }else{
+   cover.alt="Capa não cadastrada";
+  }
+
+  cover.onerror=()=>{
    cover.removeAttribute("src");
-   cover.style.background = "#202439";
-   cover.alt = "Capa indisponível";
+   cover.style.background="#202439";
   };
 
-  const content = document.createElement("div");
-  content.className = "card-content";
+  const content=document.createElement("div");
+  content.className="content";
 
-  const title = document.createElement("h3");
-  title.className = "game-title";
-  title.textContent = game.name;
+  const name=document.createElement("h3");
+  name.className="name";
+  name.textContent=game.name;
 
-  const info = document.createElement("div");
-  info.className = "game-info";
+  const details=document.createElement("div");
+  details.className="details";
 
-  const type = document.createElement("span");
-  type.textContent = "TORRENT";
+  const type=document.createElement("span");
+  type.textContent="TORRENT";
 
-  const size = document.createElement("span");
-  size.textContent = formatSize(game.size);
+  const size=document.createElement("span");
+  size.textContent=formatSize(game.size);
 
-  info.append(type,size);
+  details.append(type,size);
 
-  const source = document.createElement("a");
-  source.className = "source";
+  const source=document.createElement("a");
+  source.className="source";
 
   if(game.source){
-   source.href = game.source;
-   source.textContent = "↗ Ver origem";
-   source.target = "_blank";
-   source.rel = "noopener noreferrer";
+   source.href=game.source;
+   source.target="_blank";
+   source.rel="noopener noreferrer";
+   source.textContent="↗ Ver origem";
   }else{
-   source.textContent = "Origem não informada";
+   source.textContent="Origem não informada";
    source.classList.add("missing");
   }
 
-  const button = document.createElement("button");
-  button.className = "download";
-  button.textContent = "↓ Baixar torrent";
+  const button=document.createElement("button");
+  button.className="download";
+  button.textContent="↓ Baixar torrent";
 
-  button.addEventListener("click",()=>{
-   downloadGame(game,button);
-  });
+  button.onclick=()=>downloadGame(game,button);
 
-  content.append(title,info,source,button);
+  content.append(name,details,source,button);
   card.append(cover,content);
   catalog.append(card);
-
  });
 }
 
-/* Download */
+/* =================================================
+   DOWNLOAD
+================================================= */
 
 async function downloadGame(game,button){
 
- if(!game.url) return;
+ if(!game.url || button.disabled) return;
 
- const original = button.textContent;
+ button.disabled=true;
+ button.textContent="Preparando...";
 
  try{
 
-  button.disabled = true;
-  button.textContent = "Baixando...";
+  const response=await fetch(game.url);
 
-  const response = await fetch(game.url);
+  if(!response.ok) throw new Error("Erro no download");
 
-  if(!response.ok){
-   throw new Error("Falha no download");
-  }
+  const blob=await response.blob();
+  const objectURL=URL.createObjectURL(blob);
 
-  const blob = await response.blob();
-  const objectURL = URL.createObjectURL(blob);
-
-  const link = document.createElement("a");
-  link.href = objectURL;
-  link.download = game.file;
+  const link=document.createElement("a");
+  link.href=objectURL;
+  link.download=game.file.split("/").pop();
 
   document.body.appendChild(link);
   link.click();
   link.remove();
 
-  setTimeout(()=>{
-   URL.revokeObjectURL(objectURL);
-  },30000);
+  button.textContent="✓ Download iniciado";
 
-  button.textContent = "✓ Download iniciado";
+  setTimeout(()=>URL.revokeObjectURL(objectURL),30000);
 
  }catch(error){
 
   console.error(error);
 
-  button.textContent = "Abrir torrent";
+  button.textContent="Abrir arquivo";
 
-  button.onclick = ()=>{
-   window.open(game.url,"_blank","noopener");
-  };
+  button.onclick=()=>window.open(
+   game.url,"_blank","noopener"
+  );
 
  }finally{
 
-  button.disabled = false;
+  button.disabled=false;
 
   setTimeout(()=>{
-   if(button.isConnected &&
-      button.textContent !== "Abrir torrent"){
-    button.textContent = original;
+   if(button.isConnected && button.textContent!=="Abrir arquivo"){
+    button.textContent="↓ Baixar torrent";
+    button.onclick=()=>downloadGame(game,button);
    }
   },2500);
  }
 }
 
-/* Carregamento principal */
+/* =================================================
+   CARREGAR API COMPLETA
+================================================= */
 
 async function loadCatalog(){
 
- if(loading) return;
+ if(busy) return;
 
- loading = true;
+ busy=true;
+ statusEl.textContent="● Atualizando...";
 
- connection.textContent = "Atualizando...";
-
- catalog.innerHTML = `
-  <div class="loading">
-   <div class="loading-icon">◌</div>
-   Consultando biblioteca...
-  </div>`;
+ catalog.innerHTML=
+  '<div class="message">Consultando todas as pastas...</div>';
 
  try{
 
-  const response = await fetch(API,{
+  /* 1. Consultar API */
+
+  const response=await fetch(API,{
    cache:"no-store"
   });
 
   if(!response.ok){
-   throw new Error("Erro ao consultar API");
+   throw new Error("API HTTP "+response.status);
   }
 
-  const data = await response.json();
+  const data=await response.json();
 
   if(!data.success || !data.files){
-   throw new Error("Resposta inválida da API");
+   throw new Error("Estrutura da API inválida");
   }
 
-  const allFiles = collectFiles(data.files);
+  /* 2. Encontrar a pasta desejada */
 
-  const folderFiles = allFiles.filter(file=>
-   relativePath(file.path) !== null
+  const folder=findFolder(data.files,FOLDER);
+
+  if(!folder){
+   throw new Error("Pasta "+FOLDER+" não encontrada na API");
+  }
+
+  /* 3. Percorrer arquivos e subpastas */
+
+  const files=collectFiles(folder);
+
+  /* 4. Encontrar list.json */
+
+  const metadataFile=files.find(file=>
+   file.path.split("/").pop().toLowerCase()==="list.json"
   );
 
-  const metadata = await getMetadata(allFiles);
+  if(!metadataFile){
+   throw new Error("list.json não encontrado na pasta");
+  }
 
-  /* Arquivos existentes */
+  /* 5. Ler metadados */
 
-  const existing = new Map();
+  const metadata=await readJSON(metadataFile);
 
-  folderFiles.forEach(file=>{
+  /* 6. Criar índice de arquivos existentes */
 
-   const relative = relativePath(file.path);
+  const existing=new Map();
 
-   if(!relative || relative === "list.json") return;
+  files.forEach(file=>{
 
-   existing.set(relative,file);
+   const relative=file.path.substring(
+    folder.path.length+1
+   );
+
+   existing.set(normalizePath(relative),file);
+
   });
 
-  /* Valida o torrent antes de mostrar o jogo */
+  /* 7. Validar cada jogo */
 
-  availableGames = metadata
-   .filter(item=>
-    item &&
-    typeof item.file === "string" &&
-    typeof item.name === "string" &&
-    typeof item.img === "string" &&
-    item.img.trim() !== "" &&
-    /\.torrent$/i.test(item.file) &&
-    existing.has(item.file)
-   )
+  games=metadata
+   .filter(item=>{
+
+    if(!item || typeof item.file!=="string") return false;
+    if(!/\.torrent$/i.test(item.file)) return false;
+
+    const path=normalizePath(item.file);
+
+    return existing.has(path);
+   })
    .map(item=>{
 
-    const file = existing.get(item.file);
+    const path=normalizePath(item.file);
+    const file=existing.get(path);
 
     return {
      file:item.file,
-     name:item.name,
-     img:item.img,
+     name:typeof item.name==="string" ? item.name : item.file,
+     img:validImage(item.img),
      source:validSource(item.source),
-     size:file.size || file.bytes || 0,
-     url:rawURL(file)
+     size:file.size||file.bytes||0,
+     url:getRaw(file)
     };
 
    })
    .filter(game=>game.url);
 
-  connection.textContent = "Biblioteca online";
+  /* 8. Exibir */
+
+  statusEl.textContent="● Biblioteca online";
 
   render();
 
  }catch(error){
 
-  console.error(error);
+  console.error("KALIDADE:",error);
 
-  connection.textContent = "Erro de conexão";
+  statusEl.textContent="● Erro";
 
-  catalog.innerHTML = `
-   <div class="error">
-    <div style="font-size:35px">⚠️</div>
-    <h3>Não foi possível carregar o catálogo</h3>
-    <p>${escapeText(error.message)}</p>
-    <button onclick="loadCatalog()">Tentar novamente</button>
-   </div>`;
+  catalog.replaceChildren();
 
-  counter.textContent = "Erro";
+  const box=document.createElement("div");
+  box.className="message";
+
+  const title=document.createElement("h3");
+  title.textContent="Erro ao carregar catálogo";
+
+  const detail=document.createElement("p");
+  detail.textContent=error.message;
+
+  const retry=document.createElement("button");
+  retry.textContent="Tentar novamente";
+  retry.onclick=loadCatalog;
+
+  box.append(title,detail,retry);
+  catalog.append(box);
+
+  counter.textContent="Erro";
 
  }finally{
-  loading = false;
+  busy=false;
  }
 }
 
-/* Aceita somente links HTTP/HTTPS para a origem */
-
-function validSource(value){
-
- if(typeof value !== "string") return "";
-
- try{
-  const url = new URL(value);
-  return ["https:","http:"].includes(url.protocol)
-   ? url.href
-   : "";
- }catch{
-  return "";
- }
-}
-
-/* Segurança de texto */
-
-function escapeText(value){
- return String(value).replace(/[&<>"']/g,c=>({
-  "&":"&amp;",
-  "<":"&lt;",
-  ">":"&gt;",
-  '"':"&quot;",
-  "'":"&#39;"
- })[c]);
-}
-
-/* Eventos */
+/* EVENTOS */
 
 search.addEventListener("input",render);
 
