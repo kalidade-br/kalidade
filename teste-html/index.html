@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teste seu código HTML</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+      background: #101218;
+      color: #f2f4f8;
+      font: 15px Arial, sans-serif;
+    }
+    .container { max-width: 1000px; margin: 0 auto; }
+    h1 { margin: 0 0 8px; font-size: 25px; }
+    .subtitle { color: #aab1c0; margin: 0 0 22px; }
+    .panel {
+      background: #191e29;
+      border: 1px solid #2b3342;
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .upload {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      min-height: 110px;
+      border: 2px dashed #48556b;
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      cursor: pointer;
+      background: #141923;
+    }
+    .upload:hover, .upload.dragover { border-color: #7da7ff; background: #19243a; }
+    .upload strong { display: block; margin-bottom: 6px; }
+    .upload small { color: #aab1c0; }
+    input[type=file] { display: none; }
+    label.section-title { display: block; font-weight: bold; margin-bottom: 10px; }
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 260px;
+      resize: vertical;
+      border: 1px solid #354052;
+      border-radius: 10px;
+      padding: 14px;
+      background: #0d1119;
+      color: #e8edf7;
+      font: 13px/1.55 Consolas, monospace;
+      outline: none;
+    }
+    textarea:focus { border-color: #7da7ff; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+    button {
+      border: 0;
+      border-radius: 9px;
+      padding: 11px 16px;
+      color: white;
+      background: #326fe5;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button.secondary { background: #30394a; }
+    button:hover { filter: brightness(1.12); }
+    #fileName { color: #b9c5d9; font-size: 13px; margin-top: 10px; overflow-wrap: anywhere; }
+    .preview-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+    .preview-head strong { font-size: 16px; }
+    iframe {
+      display: block;
+      width: 100%;
+      height: 440px;
+      border: 1px solid #354052;
+      border-radius: 10px;
+      background: white;
+    }
+    .hint { color: #9da8ba; font-size: 12px; line-height: 1.5; margin: 12px 0 0; }
+    @media (max-width: 600px) {
+      body { padding: 12px; }
+      .panel { padding: 13px; }
+      iframe { height: 360px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <h1>Teste seu código HTML</h1>
+    <p class="subtitle">Cole seu código ou envie um arquivo .html para visualizar o resultado.</p>
+
+    <section class="panel">
+      <label class="section-title" for="htmlFile">Enviar arquivo HTML</label>
+      <label class="upload" id="dropZone" for="htmlFile">
+        <span>
+          <strong>Selecionar ou arrastar um arquivo .html</strong>
+          <small>Somente arquivos HTML são aceitos.</small>
+        </span>
+      </label>
+      <input id="htmlFile" type="file" accept=".html,text/html">
+      <div id="fileName">Nenhum arquivo selecionado.</div>
+    </section>
+
+    <section class="panel">
+      <label class="section-title" for="code">Ou escreva/cole seu código HTML</label>
+      <textarea id="code" spellcheck="false" placeholder="<!DOCTYPE html>
+<html>
+<head>
+  <title>Minha página</title>
+</head>
+<body>
+  <h1>Olá, mundo!</h1>
+</body>
+</html>"></textarea>
+      <div class="actions">
+        <button id="runButton" type="button">Executar código</button>
+        <button id="clearButton" class="secondary" type="button">Limpar</button>
+      </div>
+      <p class="hint">O arquivo selecionado será carregado no editor. A execução acontece em uma prévia isolada.</p>
+    </section>
+
+    <section class="panel">
+      <div class="preview-head">
+        <strong>Pré-visualização</strong>
+        <button id="newTabButton" class="secondary" type="button">Abrir em nova aba</button>
+      </div>
+      <iframe id="preview" title="Pré-visualização do código HTML" sandbox="allow-scripts allow-forms allow-modals allow-downloads"></iframe>
+    </section>
+  </main>
+
+  <script>
+    const fileInput = document.getElementById('htmlFile');
+    const codeInput = document.getElementById('code');
+    const fileName = document.getElementById('fileName');
+    const dropZone = document.getElementById('dropZone');
+    const preview = document.getElementById('preview');
+    let currentHtml = '';
+
+    function isHtmlFile(file) {
+      return !!file && (/\.html?$/i).test(file.name);
+    }
+
+    function loadHtmlFile(file) {
+      if (!isHtmlFile(file)) {
+        fileName.textContent = 'Arquivo inválido. Selecione somente um arquivo .html ou .htm.';
+        fileInput.value = '';
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        currentHtml = String(reader.result || '');
+        codeInput.value = currentHtml;
+        fileName.textContent = 'Arquivo carregado: ' + file.name;
+        runCode();
+      };
+      reader.onerror = () => {
+        fileName.textContent = 'Não foi possível ler esse arquivo.';
+      };
+      reader.readAsText(file);
+    }
+
+    function runCode() {
+      currentHtml = codeInput.value;
+      preview.srcdoc = currentHtml;
+    }
+
+    fileInput.addEventListener('change', () => {
+      const file = fileInput.files && fileInput.files[0];
+      if (file) loadHtmlFile(file);
+    });
+
+    document.getElementById('runButton').addEventListener('click', runCode);
+
+    document.getElementById('clearButton').addEventListener('click', () => {
+      codeInput.value = '';
+      fileInput.value = '';
+      fileName.textContent = 'Nenhum arquivo selecionado.';
+      currentHtml = '';
+      preview.srcdoc = '';
+    });
+
+    document.getElementById('newTabButton').addEventListener('click', () => {
+      const html = codeInput.value;
+      const blob = new Blob([html], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      const tab = window.open(url, '_blank');
+      if (!tab) {
+        URL.revokeObjectURL(url);
+        alert('O navegador bloqueou a nova aba. Permita pop-ups para este site.');
+        return;
+      }
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    });
+
+    ['dragenter', 'dragover'].forEach(eventName => {
+      dropZone.addEventListener(eventName, event => {
+        event.preventDefault();
+        dropZone.classList.add('dragover');
+      });
+    });
+    ['dragleave', 'drop'].forEach(eventName => {
+      dropZone.addEventListener(eventName, event => {
+        event.preventDefault();
+        dropZone.classList.remove('dragover');
+      });
+    });
+    dropZone.addEventListener('drop', event => {
+      const file = event.dataTransfer.files && event.dataTransfer.files[0];
+      if (file) loadHtmlFile(file);
+    });
+  </script>
+</body>
+</html>
